@@ -1,0 +1,54 @@
+---
+/**
+ * Knop (design.md §6.3, S08). Met `href` een <a>, anders een <button>.
+ * Varianten: primair · secundair · donker · donker-omgekeerd.
+ * Uitgeschakeld: <button disabled>, of een link zonder href met
+ * aria-disabled="true" (reageert niet op klikken of Enter).
+ * Overige attributen (data-*, aria-*, target, rel …) worden doorgegeven.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+export type KnopVariant = 'primair' | 'secundair' | 'donker' | 'donker-omgekeerd';
+
+type Props = Omit<HTMLAttributes<'button'> & HTMLAttributes<'a'>, 'type'> & {
+  variant?: KnopVariant;
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  /** Kleinere knop (klikvlak min. 44px hoog), bv. de allergenen-knop. */
+  klein?: boolean;
+  /** Volle breedte van de container. */
+  vol?: boolean;
+};
+
+const {
+  variant = 'primair',
+  href,
+  type = 'button',
+  disabled = false,
+  klein = false,
+  vol = false,
+  class: klasse,
+  ...rest
+} = Astro.props;
+
+const klassen = ['knop', `knop--${variant}`, klein && 'knop--klein', vol && 'knop--vol', klasse];
+---
+
+{
+  href !== undefined ? (
+    disabled ? (
+      <a class:list={klassen} role="link" aria-disabled="true" {...rest}>
+        <slot />
+      </a>
+    ) : (
+      <a class:list={klassen} href={href} {...rest}>
+        <slot />
+      </a>
+    )
+  ) : (
+    <button class:list={klassen} type={type} disabled={disabled} {...rest}>
+      <slot />
+    </button>
+  )
+}

@@ -1,0 +1,155 @@
+---
+/**
+ * Tijdelijk tekstlogo (design.md §5):
+ * "Demi" in Parisienne + "TAARTEN & DESSERTS" in Jost-kapitalen.
+ * Varianten:
+ *  - header:   compact (max. 44px hoog mobiel, 56px desktop), framboos
+ *  - footer:   groter, met strikje eronder
+ *  - op-groen: "Demi" in lichtroze, onderregel in crème (op patisseriegroen)
+ * Met `href` wordt het logo een link (bv. naar de startpagina).
+ *
+ * S44: de tekst is omgezet naar SVG-paden (src/data/logo-paden.ts, gemaakt
+ * met scripts/maak-logo.mjs), zodat het logo niet afhangt van het laden van
+ * het lettertype. Elk SVG is precies zo groot als de vroegere tekstregel
+ * (1em hoog, baseline op dezelfde plaats), dus de bestaande lettergroottes
+ * per variant bepalen nog altijd de maat. De tekst staat er voor
+ * schermlezers en zoekmachines visueel verborgen bij.
+ */
+import Icoon from './Icoon.astro';
+import { LOGO_NAAM, LOGO_ONDER } from '../data/logo-paden';
+
+interface Props {
+  variant?: 'header' | 'footer' | 'op-groen';
+  href?: string;
+  class?: string;
+}
+
+const { variant = 'header', href, class: klasse } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag
+  class:list={['logo', `logo--${variant}`, klasse]}
+  href={href}
+  role={href ? undefined : 'img'}
+  aria-label={href ? 'Demi-taarten, naar de startpagina' : 'Demi-taarten'}
+  data-logo={variant}
+>
+  <span class="logo__naam"><svg class="logo__pad" viewBox={`0 ${-LOGO_NAAM.baseline} ${LOGO_NAAM.breedte} 1`} style={`width: ${LOGO_NAAM.breedte}em`} aria-hidden="true" focusable="false"><path d={LOGO_NAAM.d} /></svg><span class="visually-hidden">Demi</span></span>
+  <span class="logo__onder"><svg class="logo__pad" viewBox={`0 ${-LOGO_ONDER.baseline} ${LOGO_ONDER.breedte} 1`} style={`width: ${LOGO_ONDER.breedte}em`} aria-hidden="true" focusable="false"><path d={LOGO_ONDER.d} /></svg><span class="visually-hidden">Taarten &amp; desserts</span></span>
+  {variant === 'footer' && <Icoon naam="strikje" grootte={22} class="logo__strik" />}
+</Tag>
+
+<style>
+  .logo {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    line-height: 1;
+    color: var(--c-text);
+  }
+
+  .logo__naam {
+    font-family: var(--ff-script);
+    font-weight: 400;
+    color: var(--c-accent);
+    line-height: 1;
+    /* Parisienne heeft lange uitlopers; iets ruimte zodat niets afgesneden wordt */
+    padding-inline: 0.1em;
+  }
+
+  /* S44: het SVG neemt de plaats van één tekstregel in (line-height 1) */
+  .logo__pad {
+    display: block;
+    height: 1em;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  .logo__naam,
+  .logo__onder {
+    position: relative; /* voor de visueel verborgen tekst */
+  }
+
+  .logo__onder {
+    font-family: var(--ff-body);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: var(--c-text);
+    white-space: nowrap;
+  }
+
+  /* ---- Header: max. 44px hoog (mobiel), 56px (desktop) ---------------- */
+  .logo--header .logo__naam {
+    font-size: 1.875rem; /* 30px */
+  }
+
+  .logo--header .logo__onder {
+    margin-top: 2px;
+    font-size: 0.5625rem; /* 9px */
+  }
+
+  @media (min-width: 1024px) {
+    .logo--header .logo__naam {
+      font-size: 2.5rem; /* 40px */
+    }
+
+    .logo--header .logo__onder {
+      font-size: 0.625rem; /* 10px */
+    }
+  }
+
+  /* ---- Footer: groter, met strikje ------------------------------------ */
+  .logo--footer .logo__naam {
+    font-size: 3.5rem; /* 56px */
+  }
+
+  .logo--footer .logo__onder {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-1);
+    font-size: 0.625rem; /* 10px */
+  }
+
+  .logo--footer .logo__onder::before,
+  .logo--footer .logo__onder::after {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--c-nude);
+  }
+
+  .logo :global(.logo__strik) {
+    margin-top: var(--sp-2);
+    color: var(--c-rose-deco);
+  }
+
+  @media (min-width: 1024px) {
+    .logo--footer .logo__naam {
+      font-size: 4.5rem; /* 72px */
+    }
+
+    .logo--footer .logo__onder {
+      font-size: 0.6875rem; /* 11px */
+    }
+  }
+
+  /* ---- Op groen -------------------------------------------------------- */
+  .logo--op-groen .logo__naam {
+    font-size: 2.5rem;
+    color: var(--c-rose-deco);
+  }
+
+  .logo--op-groen .logo__onder {
+    margin-top: 2px;
+    font-size: 0.625rem;
+    color: var(--c-on-dark);
+  }
+
+  a.logo--op-groen:focus-visible {
+    outline-color: var(--c-rose-deco);
+  }
+</style>

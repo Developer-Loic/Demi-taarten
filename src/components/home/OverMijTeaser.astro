@@ -1,0 +1,93 @@
+---
+/**
+ * Over mij-teaser op Home (design.md §7.1, S15): foto (links, tot aan de
+ * schermrand) en tekst met eyebrow, titel, korte tekst, strikje en knop.
+ * Desktop (≥1024px) 50/50; mobiel eerst de foto, dan de tekst.
+ */
+import { Image } from 'astro:assets';
+import werkFoto from '../../assets/home/demi-aan-het-werk.jpg'; // VOORBEELD – vervangen door een echte foto van Demi
+import SectieTitel from '../SectieTitel.astro';
+import StrikScheider from '../StrikScheider.astro';
+import Knop from '../Knop.astro';
+---
+
+<section class="teaser" aria-labelledby="teaser-titel" data-over-mij-teaser>
+  <div class="teaser__media" data-reveal="fade">
+    <Image
+      src={werkFoto}
+      alt="Werkblad met een mengkom, een garde, een spuitzak en een taart die versierd wordt"
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 1024px) 50vw, 100vw"
+      loading="lazy"
+      decoding="async"
+      class="teaser__foto"
+    />
+  </div>
+
+  <div class="teaser__tekst">
+    <SectieTitel eyebrow="Over mij" titel="Meer dan taart, *een moment*" id="teaser-titel" uitlijning="links" ornament="geen" />
+    <!-- VOORBEELD – vervangen door de echte tekst van Demi -->
+    <p data-reveal>
+      Ik ben Demi en ik bak al van kleins af aan. Wat begon in de keuken van mijn oma, is uitgegroeid tot een
+      atelier aan huis waar elke taart met zorg en verse ingrediënten gemaakt wordt.
+    </p>
+    <p data-reveal>Voor mij is een taart nooit zomaar een taart: het is het moment waarop iedereen samenkomt.</p>
+    <StrikScheider class="teaser__strik" />
+    <Knop href="/over-mij" variant="primair">Meer over mij</Knop>
+  </div>
+</section>
+
+<style>
+  .teaser {
+    display: grid;
+    background: var(--c-bg);
+  }
+
+  .teaser__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--c-powder);
+  }
+
+  .teaser :global(.teaser__foto) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .teaser__tekst {
+    padding: var(--sp-7) var(--container-pad) var(--sp-8);
+  }
+
+  .teaser__tekst p {
+    max-width: 60ch;
+    color: var(--c-text-muted);
+  }
+
+  .teaser :global(.sectietitel) {
+    margin-bottom: var(--sp-5);
+  }
+
+  .teaser :global(.teaser__strik) {
+    justify-content: flex-start;
+    margin-block: var(--sp-5) var(--sp-6);
+  }
+
+  @media (min-width: 1024px) {
+    .teaser {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+
+    .teaser__media {
+      align-self: stretch;
+      aspect-ratio: auto;
+      min-height: 520px;
+    }
+
+    .teaser__tekst {
+      max-width: 600px;
+      padding: var(--sp-9) var(--sp-8);
+    }
+  }
+</style>

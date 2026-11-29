@@ -1,0 +1,643 @@
+---
+/**
+ * Winkelmandje (design.md §7.4, S21/S22).
+ * De inhoud staat in localStorage (src/scripts/mandje.ts) en wordt dus in de
+ * browser opgebouwd: lijst met items (foto, naam, porties + prijs,
+ * hoeveelheidskiezer, Verwijderen), opmerking, glas-kaart OVERZICHT en op
+ * mobiel een plakkende totaalbalk. Leeg mandje = illustratie + knop.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Knop from '../components/Knop.astro';
+import Icoon from '../components/Icoon.astro';
+import Taartdoos from '../components/Taartdoos.astro';
+import Tekstvak from '../components/formulier/Tekstvak.astro';
+---
+
+<BaseLayout title="Winkelmandje – Demi-taarten" description="Bekijk wat er in je mandje bij Demi-taarten zit, pas de aantallen aan of voeg een opmerking toe en ga verder naar je bestelling. Betalen gebeurt later.">
+  <section class="mandje" aria-labelledby="mandje-titel" data-mandje data-staat="laden">
+    <div class="container">
+      <div class="mandje__kop" data-mandje-kop>
+        <div class="mandje__illustratie" data-alleen="leeg">
+          <Taartdoos grootte={128} />
+        </div>
+        <h1 class="mandje__titel" id="mandje-titel" tabindex="-1" data-mandje-titel>
+          Je <span class="script">mandje</span>
+        </h1>
+        <div class="mandje__leeg" data-alleen="leeg">
+          <p class="lead muted">Tijd om iets lekkers uit te kiezen.</p>
+          <Knop href="/aanbod">Bekijk het aanbod</Knop>
+        </div>
+      </div>
+
+      <noscript>
+        <p class="mandje__noscript">Zet JavaScript aan om je mandje te bekijken, of <a href="/bestellen">bestel rechtstreeks</a>.</p>
+      </noscript>
+
+      <div class="mandje__raster" data-alleen="gevuld">
+        <div class="mandje__items">
+          <h2 class="visually-hidden">Producten in je mandje</h2>
+          <ul class="mandje__lijst" role="list" data-mandje-lijst></ul>
+
+          <Tekstvak
+            label="Opmerking bij je bestelling"
+            naam="opmerking"
+            id="mandje-opmerking"
+            rows={4}
+            placeholder="Bv. graag zonder noten, of een kaartje erbij"
+            class="mandje__opmerking"
+            data-mandje-opmerking
+          />
+        </div>
+
+        <aside class="mandje__overzicht glass" aria-labelledby="overzicht-titel" data-mandje-overzicht>
+          <h2 class="label mandje__overzicht-titel" id="overzicht-titel">Overzicht</h2>
+          <dl class="som">
+            <div class="som__rij">
+              <dt>Subtotaal</dt>
+              <dd data-mandje-subtotaal></dd>
+            </div>
+            <div class="som__rij">
+              <dt>Levering</dt>
+              <dd>n.t.b.</dd>
+            </div>
+            <div class="som__rij som__rij--totaal">
+              <dt>Totaal</dt>
+              <dd data-mandje-totaal></dd>
+            </div>
+          </dl>
+          <Knop href="/bestellen" vol class="mandje__verder">
+            Verder naar bestellen <Icoon naam="pijl-rechts" grootte={18} />
+          </Knop>
+          <p class="mandje__betalen small">
+            <Icoon naam="info" grootte={18} />
+            <span>Betalen gebeurt na bevestiging door Demi.</span>
+          </p>
+        </aside>
+
+        <div class="mandje__balk" data-mandje-balk>
+          <p class="mandje__balk-totaal">
+            <span class="label">Totaal</span>{' '}
+            <strong data-mandje-balk-totaal></strong>
+          </p>
+          <Knop href="/bestellen" class="mandje__balk-knop">
+            Bestellen <Icoon naam="pijl-rechts" grootte={18} />
+          </Knop>
+        </div>
+      </div>
+    </div>
+
+    <p class="visually-hidden" role="status" data-mandje-melding></p>
+  </section>
+
+  <!-- Eén rij in het mandje; het script vult naam, prijs en aantal in. -->
+  <template data-mandje-rij-sjabloon>
+    <li class="mandje-rij" data-mandje-rij>
+      <!-- S32: de binnenkant schuift weg en de rij klapt dicht (grid-template-rows) -->
+      <div class="mandje-rij__binnen">
+      <img class="mandje-rij__foto" src="" alt="" width="96" height="120" loading="lazy" decoding="async" />
+      <div class="mandje-rij__info">
+        <h3 class="mandje-rij__naam" tabindex="-1" data-naam></h3>
+        <p class="mandje-rij__prijs" data-prijs></p>
+      </div>
+      <div class="mandje-rij__acties">
+        <div class="hoeveelheid" role="group" data-hoeveelheid>
+          <button type="button" class="icoonknop hoeveelheid__knop" data-min>
+            <Icoon naam="min" grootte={18} />
+          </button>
+          <span class="hoeveelheid__venster"><span class="hoeveelheid__aantal" aria-live="polite" data-aantal></span></span>
+          <button type="button" class="icoonknop hoeveelheid__knop" data-plus>
+            <Icoon naam="plus" grootte={18} />
+          </button>
+        </div>
+        <button type="button" class="mandje-rij__verwijder" data-verwijder>Verwijderen</button>
+      </div>
+      </div>
+    </li>
+  </template>
+</BaseLayout>
+
+<script>
+  import {
+    MAX_AANTAL,
+    bijWijziging,
+    leesMandje,
+    leesOpmerking,
+    mandjeRegels,
+    subtotaal,
+    verwijder,
+    zetAantal,
+    zetOpmerking,
+    type MandjeItem,
+  } from '../scripts/mandje';
+  import { formatPrijs } from '../lib/formaat';
+  import { bewegingBeperkt, easing, opElkePagina } from '../scripts/pagina';
+
+  // Ook na een paginaovergang (S33): opnieuw opstarten op de nieuwe pagina.
+  opElkePagina((signal) => {
+    const sectie = document.querySelector<HTMLElement>('[data-mandje]');
+    if (!sectie) return;
+    const titel = sectie.querySelector<HTMLElement>('[data-mandje-titel]')!;
+    const lijst = sectie.querySelector<HTMLUListElement>('[data-mandje-lijst]')!;
+    const sjabloon = document.querySelector<HTMLTemplateElement>('[data-mandje-rij-sjabloon]')!;
+    const melding = sectie.querySelector<HTMLElement>('[data-mandje-melding]')!;
+    const opmerking = sectie.querySelector<HTMLTextAreaElement>('#mandje-opmerking')!;
+
+    const TITEL_GEVULD = 'Je <span class="script">mandje</span>';
+    const TITEL_LEEG = 'Je mandje is nog <span class="script">leeg</span>';
+
+    const vanaf = (bedrag: number) => `vanaf ${formatPrijs(bedrag)}`;
+
+    function maakRij(slug: string): HTMLLIElement {
+      const li = sjabloon.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+      li.dataset.slug = slug;
+      return li;
+    }
+
+    /** Brengt de pagina in lijn met het mandje, zonder bestaande rijen te vervangen (focus blijft). */
+    function toon(items: MandjeItem[]) {
+      const regels = mandjeRegels(items);
+      const staat = regels.length ? 'gevuld' : 'leeg';
+      if (sectie.dataset.staat !== staat) {
+        sectie.dataset.staat = staat;
+        titel.innerHTML = staat === 'leeg' ? TITEL_LEEG : TITEL_GEVULD;
+      }
+
+      const bestaande = new Map(
+        [...lijst.querySelectorAll<HTMLLIElement>('[data-mandje-rij]')].map((li) => [li.dataset.slug!, li]),
+      );
+      for (const [slug, li] of bestaande) {
+        if (!regels.some((r) => r.slug === slug) && !li.hasAttribute('data-verdwijnt')) li.remove();
+      }
+
+      regels.forEach((r, i) => {
+        let li = bestaande.get(r.slug);
+        if (!li) {
+          li = maakRij(r.slug);
+          const foto = li.querySelector('img')!;
+          foto.src = r.product.foto;
+          foto.alt = r.product.fotoAlt;
+          li.querySelector('[data-naam]')!.textContent = r.product.naam;
+          li.querySelector('[data-prijs]')!.textContent = `${r.product.porties} · ${vanaf(r.product.prijsVanaf)}`;
+          li.querySelector('[data-hoeveelheid]')!.setAttribute('aria-label', `Aantal ${r.product.naam}`);
+          li.querySelector('[data-min]')!.setAttribute('aria-label', `Aantal ${r.product.naam} verlagen`);
+          li.querySelector('[data-plus]')!.setAttribute('aria-label', `Aantal ${r.product.naam} verhogen`);
+          li.querySelector('[data-verwijder]')!.setAttribute('aria-label', `${r.product.naam} verwijderen`);
+        }
+        const levend = [...lijst.children].filter((c) => !c.hasAttribute('data-verdwijnt'));
+        if (levend[i] !== li) lijst.insertBefore(li, levend[i] ?? null);
+
+        const aantal = li.querySelector<HTMLElement>('[data-aantal]')!;
+        if (aantal.textContent !== String(r.aantal)) rolAantal(aantal, String(r.aantal));
+        const min = li.querySelector<HTMLButtonElement>('[data-min]')!;
+        const plus = li.querySelector<HTMLButtonElement>('[data-plus]')!;
+        // Een knop die uitgeschakeld wordt terwijl hij focus heeft, geeft de focus door.
+        const hadFocus = document.activeElement;
+        min.disabled = r.aantal <= 1;
+        plus.disabled = r.aantal >= MAX_AANTAL;
+        if (hadFocus === min && min.disabled) plus.focus();
+        if (hadFocus === plus && plus.disabled) min.focus();
+      });
+
+      const som = subtotaal(regels);
+      for (const sel of ['[data-mandje-subtotaal]', '[data-mandje-totaal]', '[data-mandje-balk-totaal]']) {
+        telBedrag(sectie.querySelector<HTMLElement>(sel)!, som);
+      }
+    }
+
+    /* ---- S32: animaties --------------------------------------------------- */
+    /** Het cijfer rolt verticaal: oud schuift omhoog weg, nieuw komt van onder (250ms). */
+    function rolAantal(el: HTMLElement, nieuw: string) {
+      const oud = el.textContent ?? '';
+      el.textContent = nieuw; // de DOM heeft meteen het juiste aantal
+      if (!oud || bewegingBeperkt() || typeof el.animate !== 'function') return;
+      const venster = el.parentElement!;
+      venster.querySelectorAll('[data-aantal-oud]').forEach((n) => n.remove());
+      const spook = document.createElement('span');
+      spook.className = 'hoeveelheid__oud';
+      spook.dataset.aantalOud = '';
+      spook.setAttribute('aria-hidden', 'true');
+      spook.textContent = oud;
+      venster.append(spook);
+      const opties = { duration: 250, easing: easing('--ease-out') };
+      spook
+        .animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }], opties)
+        .finished.finally(() => spook.remove())
+        .catch(() => {});
+      el.animate([{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], opties);
+    }
+
+    /** Het bedrag telt kort op of af (300ms). De tekst in de DOM is altijd meteen het
+        exacte bedrag; het tellen is enkel een visuele laag (::after, data-teller). */
+    const telAnimaties = new WeakMap<HTMLElement, number>();
+    function telBedrag(el: HTMLElement, naar: number) {
+      const van = el.dataset.bedrag === undefined ? NaN : Number(el.dataset.bedrag);
+      el.dataset.bedrag = String(naar);
+      el.textContent = vanaf(naar);
+      cancelAnimationFrame(telAnimaties.get(el) ?? 0);
+      const klaar = () => {
+        el.classList.remove('is-tellen');
+        el.removeAttribute('data-teller');
+      };
+      if (!Number.isFinite(van) || van === naar || bewegingBeperkt()) {
+        klaar();
+        return;
+      }
+      const start = performance.now();
+      const stap = (nu: number) => {
+        const t = Math.min(1, Math.max(0, (nu - start) / 300));
+        const zacht = 1 - Math.pow(1 - t, 3);
+        if (t >= 1) {
+          klaar();
+          return;
+        }
+        el.dataset.teller = vanaf(Math.round(van + (naar - van) * zacht));
+        el.classList.add('is-tellen');
+        telAnimaties.set(el, requestAnimationFrame(stap));
+      };
+      el.dataset.teller = vanaf(van);
+      el.classList.add('is-tellen');
+      telAnimaties.set(el, requestAnimationFrame(stap));
+    }
+
+    /** Verwijderen: schuift naar links en fadet (300ms), daarna klapt de rij dicht (300ms). */
+    function laatVerdwijnen(li: HTMLLIElement) {
+      const binnen = li.querySelector<HTMLElement>('.mandje-rij__binnen');
+      if (bewegingBeperkt() || !binnen || typeof binnen.animate !== 'function') {
+        li.remove();
+        return;
+      }
+      li.setAttribute('data-verdwijnt', '');
+      li.inert = true;
+      binnen
+        .animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-48px)', opacity: 0 }], {
+          duration: 300,
+          easing: easing('--ease-in'),
+          fill: 'forwards',
+        })
+        .finished.then(
+          () => {
+            li.classList.add('is-dicht');
+            window.setTimeout(() => li.remove(), 320);
+          },
+          () => li.remove(),
+        );
+    }
+
+    function kondigAan(tekst: string) {
+      melding.textContent = '';
+      window.setTimeout(() => {
+        melding.textContent = tekst;
+      }, 50);
+    }
+
+    lijst.addEventListener('click', (event) => {
+      const knop = (event.target as Element).closest('button');
+      const li = knop?.closest<HTMLLIElement>('[data-mandje-rij]');
+      if (!knop || !li || knop.disabled) return;
+      const slug = li.dataset.slug!;
+      const huidig = Number(li.querySelector('[data-aantal]')!.textContent);
+
+      if (knop.hasAttribute('data-plus')) zetAantal(slug, huidig + 1);
+      else if (knop.hasAttribute('data-min')) zetAantal(slug, huidig - 1);
+      else if (knop.hasAttribute('data-verwijder')) {
+        const naam = li.querySelector('[data-naam]')!.textContent;
+        const volgende = li.nextElementSibling?.querySelector<HTMLElement>('[data-naam]');
+        laatVerdwijnen(li);
+        verwijder(slug);
+        (volgende ?? titel).focus();
+        kondigAan(`${naam} verwijderd uit je mandje.`);
+      }
+    });
+
+    opmerking.value = leesOpmerking();
+    opmerking.addEventListener('input', () => zetOpmerking(opmerking.value));
+
+    toon(leesMandje());
+    signal.addEventListener('abort', bijWijziging(toon));
+  });
+</script>
+
+<style>
+  .mandje {
+    padding-block: var(--sp-6) var(--sp-8);
+  }
+
+  /* Tot het script weet of het mandje leeg is, tonen we geen van beide staten. */
+  .mandje:not([data-staat='leeg']) [data-alleen='leeg'],
+  .mandje:not([data-staat='gevuld']) [data-alleen='gevuld'] {
+    display: none;
+  }
+
+  .mandje__titel {
+    margin: 0 0 var(--sp-5);
+  }
+
+  .mandje__titel:focus {
+    outline: none;
+  }
+
+  /* ---- Lege staat --------------------------------------------------------- */
+  .mandje[data-staat='leeg'] .mandje__kop {
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-8) var(--sp-5);
+    border-radius: var(--r-lg);
+    background: var(--c-powder);
+    text-align: center;
+  }
+
+  .mandje[data-staat='leeg'] .mandje__titel {
+    margin: 0;
+  }
+
+  .mandje__leeg {
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-5);
+  }
+
+  .mandje__leeg .lead {
+    margin: 0;
+  }
+
+  .mandje__noscript {
+    padding: var(--sp-5);
+    border-radius: var(--r-lg);
+    background: var(--c-powder);
+  }
+
+  /* ---- Gevuld: items + overzicht ---------------------------------------- */
+  .mandje__raster {
+    display: grid;
+    gap: var(--sp-6);
+    align-items: start;
+  }
+
+  .mandje__lijst {
+    margin: 0 0 var(--sp-6);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--c-nude);
+  }
+
+  .mandje__items :global(.mandje__opmerking) {
+    margin-bottom: 0;
+  }
+
+  /* Rij: foto 80px links, info rechts, acties onder de info (mobiel) */
+  /* De rij zelf klapt dicht bij verwijderen (S32): 1fr → 0fr */
+  .mandje-rij {
+    display: grid;
+    grid-template-rows: 1fr;
+    overflow: hidden;
+    transition: grid-template-rows 300ms var(--ease-in-out);
+  }
+
+  .mandje-rij.is-dicht {
+    grid-template-rows: 0fr;
+  }
+
+  .mandje-rij__binnen {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: var(--sp-3) var(--sp-4);
+    min-height: 0;
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--c-nude);
+  }
+
+  .mandje-rij__foto {
+    grid-row: span 2;
+    width: 80px;
+    height: 100px;
+    border-radius: var(--r-md);
+    object-fit: cover;
+    background: var(--c-powder);
+  }
+
+  .mandje-rij__naam {
+    margin: 0 0 var(--sp-1);
+  }
+
+  .mandje-rij__naam:focus {
+    outline: none;
+  }
+
+  .mandje-rij__naam:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+  }
+
+  .mandje-rij__prijs {
+    margin: 0;
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .mandje-rij__acties {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-4);
+  }
+
+  /* Hoeveelheidskiezer [ − 1 + ] (§6.3 icoonknop 44×44) */
+  .hoeveelheid {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--c-nude);
+    border-radius: var(--r-pill);
+    background: var(--c-surface);
+  }
+
+  .hoeveelheid__knop:disabled {
+    color: var(--c-text-muted);
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: transparent;
+  }
+
+  /* Venster waarin het cijfer verticaal rolt (S32) */
+  .hoeveelheid__venster {
+    position: relative;
+    display: inline-grid;
+    min-width: 2ch;
+    overflow: hidden;
+  }
+
+  .hoeveelheid__aantal,
+  .hoeveelheid__oud {
+    grid-area: 1 / 1;
+    min-width: 2ch;
+    font-weight: 500;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mandje-rij__verwijder {
+    min-height: 44px;
+    padding: 0 var(--sp-2);
+    border: 0;
+    background: none;
+    color: var(--c-text-muted);
+    font: inherit;
+    font-size: var(--fs-small);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .mandje-rij__verwijder:hover {
+    color: var(--c-accent);
+  }
+
+  /* Overzicht (glas-kaart, §6.5). Op de effen achtergrond is het glas
+     anders onzichtbaar, dus met --sh-1 (zoals S16/S17). */
+  .mandje__overzicht {
+    padding: var(--sp-5);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+  }
+
+  .mandje__overzicht-titel {
+    margin: 0 0 var(--sp-4);
+    color: var(--c-text);
+  }
+
+  .som {
+    margin: 0 0 var(--sp-5);
+  }
+
+  .som__rij {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding-block: var(--sp-2);
+  }
+
+  .som__rij dt,
+  .som__rij dd {
+    margin: 0;
+  }
+
+  .som__rij dd {
+    color: var(--c-text);
+    font-weight: 500;
+  }
+
+  /* S32: tijdens het optellen toont ::after het tussenbedrag; de echte tekst
+     (altijd het exacte bedrag) is even onzichtbaar maar blijft de maat bepalen. */
+  .is-tellen {
+    position: relative;
+    color: transparent !important;
+  }
+
+  .is-tellen::after {
+    content: attr(data-teller);
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--c-text);
+    white-space: nowrap;
+  }
+
+  .mandje__balk-totaal .is-tellen::after {
+    right: auto;
+    left: 0;
+  }
+
+  .som__rij--totaal {
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--c-nude);
+    font-family: var(--ff-heading);
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  .som__rij--totaal dd {
+    font-weight: 600;
+  }
+
+  .mandje__betalen {
+    display: flex;
+    gap: var(--sp-2);
+    margin: var(--sp-4) 0 0;
+    color: var(--c-text-muted);
+  }
+
+  .mandje__betalen :global(.icoon) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--c-accent);
+  }
+
+  /* Plakkende totaalbalk onderaan (mobiel/tablet) */
+  .mandje__balk {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    margin-inline: calc(var(--container-pad) * -1);
+    padding: var(--sp-3) var(--container-pad);
+    border-top: 1px solid var(--c-nude);
+    background: var(--c-surface);
+    box-shadow: 0 -8px 24px rgba(59, 42, 37, 0.08);
+  }
+
+  .mandje__balk-totaal {
+    display: grid;
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  .mandje__balk-totaal strong {
+    font-family: var(--ff-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .mandje {
+      padding-block: var(--sp-8) var(--sp-9);
+    }
+
+    .mandje-rij__binnen {
+      grid-template-columns: 96px minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .mandje-rij__foto {
+      grid-row: auto;
+      width: 96px;
+      height: 120px;
+    }
+
+    .mandje-rij__acties {
+      flex-direction: column;
+      align-items: flex-end;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .mandje__raster {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: var(--sp-8);
+    }
+
+    .mandje__overzicht {
+      position: sticky;
+      top: calc(var(--header-h-compact) + var(--sp-5));
+    }
+
+    .mandje__balk {
+      display: none;
+    }
+  }
+</style>

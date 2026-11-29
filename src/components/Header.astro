@@ -1,0 +1,675 @@
+---
+/**
+ * Header (design.md §6.2)
+ * - Desktop (≥1024px): logo links, menu in het midden, Instagram + mandje rechts (S05).
+ * - Mobiel (<1024px): hamburger links, logo gecentreerd, mandje rechts; het menu
+ *   opent als volledig-scherm-overlay in een <dialog> (S06).
+ * - Sticky; na > 80px scrollen wordt de header compact met glas-effect.
+ */
+import { site } from '../config/site';
+import { hoofdmenu, isActief } from '../config/navigatie';
+import Logo from './Logo.astro';
+import Icoon from './Icoon.astro';
+import StrikScheider from './StrikScheider.astro';
+
+interface Props {
+  /** Aantal items in het mandje bij het bouwen (in de browser zet S21 het echte aantal uit localStorage). */
+  mandjeAantal?: number;
+}
+
+const { mandjeAantal = 0 } = Astro.props;
+const huidigPad = Astro.url.pathname;
+const mandjeLabel = `Winkelmandje, ${mandjeAantal} ${mandjeAantal === 1 ? 'item' : 'items'}`;
+const instagramLabel = `Instagram ${site.instagram.naam} (opent in een nieuw tabblad)`;
+---
+
+<div class="header-plek" data-header-plek>
+  <header class="site-header" data-site-header>
+    <div class="site-header__binnen container">
+      <button
+        type="button"
+        class="icoonknop site-header__burger"
+        aria-label="Menu openen"
+        aria-expanded="false"
+        aria-controls="mobiel-menu"
+        data-menu-open
+      >
+        <!-- Drie lijnen die naar een × morphen zolang het menu open is (S39) -->
+        <svg
+          class="burger"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <line class="burger__lijn burger__lijn--1" x1="4" y1="6" x2="20" y2="6" />
+          <line class="burger__lijn burger__lijn--2" x1="4" y1="12" x2="20" y2="12" />
+          <line class="burger__lijn burger__lijn--3" x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+      </button>
+
+      <Logo variant="header" href="/" class="site-header__logo" />
+
+      <nav class="hoofdnav" aria-label="Hoofdmenu">
+        <ul role="list">
+          {hoofdmenu.map((item) => (
+            <li>
+              <a
+                class="hoofdnav__link"
+                href={item.href}
+                aria-current={isActief(huidigPad, item.href) ? 'page' : undefined}
+              >
+                {item.label}
+                {/* S33: het actieve lijntje schuift bij een paginaovergang naar het nieuwe item */}
+                {isActief(huidigPad, item.href) && <span class="hoofdnav__indicator" aria-hidden="true" />}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="site-header__acties">
+        <a
+          class="icoonknop site-header__instagram"
+          href={site.instagram.url}
+          target="_blank"
+          rel="noopener"
+          aria-label={instagramLabel}
+        >
+          <Icoon naam="instagram" />
+        </a>
+        <a class="icoonknop mandje-knop" href="/winkelmandje" aria-label={mandjeLabel} data-mandje-link>
+          <Icoon naam="mandje" />
+          <span class="mandje-badge" data-mandje-teller aria-hidden="true" hidden={mandjeAantal === 0}>
+            {mandjeAantal}
+          </span>
+        </a>
+      </div>
+    </div>
+  </header>
+</div>
+
+<dialog id="mobiel-menu" class="mobiel-menu" aria-label="Menu" data-mobiel-menu>
+  <div class="mobiel-menu__kop">
+    <Logo variant="header" class="mobiel-menu__logo" />
+    <button type="button" class="icoonknop mobiel-menu__sluiten" aria-label="Menu sluiten" data-menu-sluiten autofocus>
+      <Icoon naam="sluiten" />
+    </button>
+  </div>
+
+  <nav class="mobiel-menu__nav" aria-label="Mobiel menu">
+    <ul role="list">
+      {hoofdmenu.map((item, i) => (
+        <li style={`--i: ${i}`}>
+          <a
+            class="mobiel-menu__link"
+            href={item.href}
+            aria-current={isActief(huidigPad, item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <StrikScheider class="mobiel-menu__strik" reveal={false} />
+
+  <a class="mobiel-menu__instagram label" href={site.instagram.url} target="_blank" rel="noopener" aria-label={instagramLabel}>
+    <Icoon naam="instagram" grootte={20} />
+    <span>{site.instagram.naam}</span>
+  </a>
+</dialog>
+
+<script>
+  import { bijWijziging, leesMandje, totaalAantal } from '../scripts/mandje';
+  import { bewegingBeperkt, naWissel, opElkePagina } from '../scripts/pagina';
+
+  /* ---- Teller-badge van het mandje (S21/S29) -----------------------------
+     Zoekt de badge telkens opnieuw op: na een paginaovergang (S33) staat er
+     een nieuwe header. `naWissel` zet het aantal al vóór de nieuwe pagina in
+     beeld komt, zodat de teller tijdens de overgang niet knippert. */
+  const toonTeller = (aantal: number) => {
+    const mandjeLink = document.querySelector<HTMLAnchorElement>('[data-mandje-link]');
+    const teller = mandjeLink?.querySelector<HTMLElement>('[data-mandje-teller]');
+    if (!mandjeLink || !teller) return;
+    teller.textContent = String(aantal);
+    teller.hidden = aantal === 0;
+    mandjeLink.setAttribute('aria-label', `Winkelmandje, ${aantal} ${aantal === 1 ? 'item' : 'items'}`);
+  };
+  toonTeller(totaalAantal(leesMandje()));
+  naWissel(() => toonTeller(totaalAantal(leesMandje())));
+  bijWijziging((items) => toonTeller(totaalAantal(items)));
+
+  /** Wacht tot de overgang van `el` zelf klaar is (of tot `max` ms voorbij zijn). */
+  function naOvergang(el: HTMLElement, max: number): Promise<void> {
+    return new Promise((klaar) => {
+      const stop = () => {
+        el.removeEventListener('transitionend', bijEinde);
+        clearTimeout(timer);
+        klaar();
+      };
+      const bijEinde = (e: TransitionEvent) => {
+        if (e.target === el && e.propertyName === 'clip-path') stop();
+      };
+      const timer = window.setTimeout(stop, max);
+      el.addEventListener('transitionend', bijEinde);
+    });
+  }
+
+  opElkePagina((signal) => {
+    const html = document.documentElement;
+
+    /* ---- Compacte header na 80px scrollen (S05) ------------------------ */
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    if (header) {
+      let compact = false;
+      const werkBij = () => {
+        const nieuw = window.scrollY > 80;
+        if (nieuw !== compact) {
+          compact = nieuw;
+          header.classList.toggle('is-compact', compact);
+        }
+      };
+      window.addEventListener('scroll', werkBij, { passive: true, signal });
+      werkBij();
+    }
+
+    /* ---- Mobiel menu (S06, animatie S39) -------------------------------- */
+    const menu = document.querySelector<HTMLDialogElement>('[data-mobiel-menu]');
+    const openKnop = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+    const sluitKnop = menu?.querySelector<HTMLButtonElement>('[data-menu-sluiten]');
+    if (!menu || !openKnop) return;
+
+    // Browsers zonder @starting-style krijgen de beginstaat via een klasse.
+    const startStijl = CSS.supports('transition-behavior', 'allow-discrete');
+
+    const openMenu = () => {
+      if (menu.open) return;
+      // De cirkel opent vanuit het midden van de hamburger.
+      const r = openKnop.getBoundingClientRect();
+      menu.style.setProperty('--menu-x', `${Math.round(r.left + r.width / 2)}px`);
+      menu.style.setProperty('--menu-y', `${Math.round(r.top + r.height / 2)}px`);
+      menu.classList.remove('is-sluiten');
+      if (!startStijl) menu.classList.add('is-start');
+      menu.showModal();
+      if (!startStijl) {
+        void menu.offsetWidth;
+        requestAnimationFrame(() => menu.classList.remove('is-start'));
+      }
+      openKnop.setAttribute('aria-expanded', 'true');
+      html.classList.add('menu-open');
+      sluitKnop?.focus();
+    };
+
+    /** Sluit met de animatie; `direct` sluit meteen (bv. bij navigeren). */
+    const sluitMenu = (direct = false) => {
+      if (!menu.open) return;
+      if (direct || bewegingBeperkt()) {
+        menu.classList.remove('is-sluiten');
+        menu.close();
+        return;
+      }
+      if (menu.classList.contains('is-sluiten')) return;
+      menu.classList.add('is-sluiten');
+      openKnop.setAttribute('aria-expanded', 'false');
+      html.classList.remove('menu-open'); // de pagina mag meteen weer scrollen
+      void naOvergang(menu, 550).then(() => {
+        if (!menu.classList.contains('is-sluiten')) return;
+        menu.classList.remove('is-sluiten');
+        menu.close();
+      });
+    };
+
+    openKnop.addEventListener('click', openMenu);
+    sluitKnop?.addEventListener('click', () => sluitMenu());
+
+    // Esc: eerst de sluitanimatie, dan pas close().
+    menu.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      sluitMenu();
+    });
+
+    menu.addEventListener('close', () => {
+      openKnop.setAttribute('aria-expanded', 'false');
+      html.classList.remove('menu-open');
+      openKnop.focus();
+    });
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        // Nieuwe tabbladen (Instagram) laten het menu open. Bij navigeren sluit
+        // het menu meteen; de paginaovergang (S33) neemt het over.
+        if (link.target !== '_blank') sluitMenu(true);
+      });
+    });
+
+    // Focus-trap: Tab en Shift+Tab blijven binnen het menu.
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const focusbaar = [...menu.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
+      if (focusbaar.length === 0) return;
+      const eerste = focusbaar[0];
+      const laatste = focusbaar[focusbaar.length - 1];
+      const actief = document.activeElement;
+      if (event.shiftKey && (actief === eerste || !menu.contains(actief))) {
+        event.preventDefault();
+        laatste.focus();
+      } else if (!event.shiftKey && (actief === laatste || !menu.contains(actief))) {
+        event.preventDefault();
+        eerste.focus();
+      }
+    });
+
+    window.matchMedia('(min-width: 1024px)').addEventListener(
+      'change',
+      (event) => {
+        if (event.matches) sluitMenu(true);
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  /* De plek houdt de volle hoogte vast, zodat de inhoud niet verspringt
+     wanneer de header krimpt. Enkel de header zelf vangt klikken op. */
+  /* Hoogtes (--header-h, --header-h-compact) staan in global.css, omdat ook
+     scroll-padding-top op <html> ze gebruikt. */
+  .header-plek {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    pointer-events: none;
+  }
+
+  .site-header {
+    height: var(--header-h);
+    background: var(--c-bg);
+    border-bottom: 1px solid var(--c-nude);
+    pointer-events: auto;
+    /* §8.8: sticky header krimpt in 300ms */
+    transition:
+      height 300ms var(--ease-out),
+      background-color 300ms var(--ease-out),
+      box-shadow 300ms var(--ease-out),
+      border-color 300ms var(--ease-out);
+  }
+
+  /* Compact + glas-effect (§4), fallback = effen surface */
+  .site-header.is-compact {
+    height: var(--header-h-compact);
+    background: var(--c-surface);
+    border-bottom-color: rgba(255, 255, 255, 0.6);
+    box-shadow: var(--sh-1);
+  }
+
+  @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    .site-header.is-compact {
+      background: rgba(255, 251, 249, 0.72);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+  }
+
+  .site-header__binnen {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--sp-4);
+    height: 100%;
+  }
+
+  .site-header__burger {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    margin-left: -10px; /* icoon optisch uitlijnen met de containerrand */
+  }
+
+  .site-header__binnen :global(.site-header__logo) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .hoofdnav {
+    display: none;
+  }
+
+  .site-header__acties {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    margin-right: -10px;
+  }
+
+  .site-header__instagram {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .site-header__burger {
+      display: none;
+    }
+
+    .site-header__binnen :global(.site-header__logo) {
+      grid-column: 1;
+      justify-self: start;
+    }
+
+    .hoofdnav {
+      display: block;
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .site-header__instagram {
+      display: inline-grid;
+    }
+  }
+
+  /* ---- Desktopmenu ------------------------------------------------------ */
+  .hoofdnav ul {
+    display: flex;
+    gap: clamp(var(--sp-4), 2.4vw, var(--sp-6));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hoofdnav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--ff-body);
+    font-size: 0.8125rem; /* 13px – design.md §6.2 */
+    font-weight: 500;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--c-text);
+    text-decoration: none;
+    transition: color var(--dur-sm) var(--ease-out);
+  }
+
+  .hoofdnav__link:hover {
+    color: var(--c-accent);
+  }
+
+  /* Framboos lijntje (2px) onder het actieve item */
+  .hoofdnav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: var(--ls-label); /* letter-spacing na de laatste letter niet meetellen */
+    bottom: 8px;
+    height: 2px;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    /* S37: bij hover groeit het lijntje vanuit het midden */
+    transform-origin: center;
+    transition: transform 250ms var(--ease-out);
+  }
+
+  .hoofdnav__link:hover::after,
+  .hoofdnav__link:focus-visible::after,
+  .hoofdnav__link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  /* S33: het lijntje onder het actieve item is een echt element, zodat het
+     een view-transition-name kan krijgen en naar het nieuwe item schuift.
+     Het ::after-lijntje van het actieve item valt er exact onder. */
+  .hoofdnav__indicator {
+    position: absolute;
+    left: 0;
+    right: var(--ls-label);
+    bottom: 8px;
+    height: 2px;
+    background: var(--c-accent);
+    view-transition-name: nav-indicator;
+  }
+
+  .hoofdnav__link:has(.hoofdnav__indicator)::after {
+    opacity: 0;
+  }
+
+  /* ---- Hamburger → × (S39) ---------------------------------------------- */
+  .burger {
+    overflow: visible;
+  }
+
+  .burger__lijn {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    transition:
+      transform var(--dur-md) var(--ease-in-out),
+      opacity var(--dur-sm) var(--ease-out);
+  }
+
+  [aria-expanded='true'] > .burger .burger__lijn--1 {
+    transform: rotate(45deg) translateY(6px);
+  }
+
+  [aria-expanded='true'] > .burger .burger__lijn--2 {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  [aria-expanded='true'] > .burger .burger__lijn--3 {
+    transform: rotate(-45deg) translateY(-6px);
+  }
+
+  /* ---- Mandje-badge ------------------------------------------------------ */
+  .mandje-knop {
+    position: relative;
+  }
+
+  .mandje-badge {
+    position: absolute;
+    top: 3px;
+    right: 1px;
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 4px;
+    border-radius: var(--r-pill);
+    background: var(--c-accent);
+    color: var(--c-on-dark);
+    font-family: var(--ff-body);
+    font-size: 0.6875rem; /* 11px */
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .mandje-badge[hidden] {
+    display: none;
+  }
+
+  /* ---- Mobiel menu (volledig scherm) -------------------------------------- */
+  .mobiel-menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--container-pad) var(--sp-7);
+    border: 0;
+    background: var(--c-powder);
+    color: var(--c-text);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mobiel-menu[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .mobiel-menu::backdrop {
+    background: transparent;
+  }
+
+  /* ---- Animatie (S39): cirkel opent vanuit de hamburger ------------------- */
+  .mobiel-menu {
+    --menu-cirkel-dicht: circle(0px at var(--menu-x, 32px) var(--menu-y, 32px));
+    clip-path: circle(150vmax at var(--menu-x, 32px) var(--menu-y, 32px));
+    transition:
+      clip-path var(--dur-lg) var(--ease-in-out),
+      opacity var(--dur-lg) var(--ease-in-out),
+      overlay var(--dur-lg) allow-discrete,
+      display var(--dur-lg) allow-discrete;
+  }
+
+  @starting-style {
+    .mobiel-menu[open] {
+      clip-path: var(--menu-cirkel-dicht);
+    }
+  }
+
+  .mobiel-menu.is-start,
+  .mobiel-menu.is-sluiten {
+    clip-path: var(--menu-cirkel-dicht);
+  }
+
+  /* Links komen gestaffeld binnen (60ms per item) */
+  @keyframes menu-link-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  @keyframes menu-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .mobiel-menu[open] .mobiel-menu__nav li {
+    animation: menu-link-in var(--dur-lg) var(--ease-out) both;
+    animation-delay: calc(150ms + var(--i, 0) * 60ms);
+  }
+
+  /* Beperkte beweging: enkel een korte fade (design.md §8.9) */
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  :global(html.minder-beweging) .mobiel-menu {
+    clip-path: none;
+    transition:
+      opacity var(--dur-reduced) linear,
+      overlay var(--dur-reduced) allow-discrete,
+      display var(--dur-reduced) allow-discrete;
+    /* bewust gekozen korte fade: wint van het vangnet (beweging.css) */
+    transition-duration: var(--dur-reduced) !important;
+  }
+
+  @starting-style {
+    :global(html.minder-beweging) .mobiel-menu[open] {
+      clip-path: none;
+      opacity: 0;
+    }
+  }
+
+  :global(html.minder-beweging) .mobiel-menu.is-start,
+  :global(html.minder-beweging) .mobiel-menu.is-sluiten {
+    clip-path: none;
+    opacity: 0;
+  }
+
+  :global(html.minder-beweging) .mobiel-menu[open] .mobiel-menu__nav li {
+    animation: none;
+  }
+
+  :global(html.minder-beweging) .burger__lijn {
+    transition: none;
+  }
+
+  .mobiel-menu__kop {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    width: 100%;
+    min-height: 64px;
+  }
+
+  .mobiel-menu__kop :global(.mobiel-menu__logo) {
+    grid-column: 2;
+    justify-self: center;
+  }
+
+  .mobiel-menu__sluiten {
+    grid-column: 3;
+    justify-self: end;
+    margin-right: -10px;
+  }
+
+  .mobiel-menu__nav {
+    margin-top: var(--sp-7);
+  }
+
+  .mobiel-menu__nav ul {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobiel-menu__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding-inline: var(--sp-3);
+    font-family: var(--ff-heading);
+    font-size: 2rem; /* 32px – design.md §6.2 */
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--c-text);
+    text-decoration: none;
+  }
+
+  .mobiel-menu__link[aria-current='page'] {
+    color: var(--c-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+
+  /* Strikje-scheider (component uit S08) */
+  .mobiel-menu :global(.mobiel-menu__strik) {
+    margin-block: var(--sp-6);
+  }
+
+  .mobiel-menu__instagram {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 44px;
+    padding-inline: var(--sp-3);
+    margin-top: auto;
+    color: var(--c-accent);
+    text-decoration: none;
+  }
+
+  /* Pagina eronder scrolt niet mee zolang het menu open is */
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+</style>

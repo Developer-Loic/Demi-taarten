@@ -1,0 +1,187 @@
+---
+/**
+ * Filterbalk met chips (design.md §7.2/§7.3 en §8.4, S18/S19).
+ * - Keuze-chips (één tegelijk, de eerste is "Alles"): knoppen met aria-pressed.
+ * - Optionele schakel-chips (aan/uit), na een scheidingslijntje.
+ * - Een visueel verborgen aria-live-gebied voor het aantal resultaten.
+ * Het filteren zelf doet de pagina (zie aanbod.astro en galerij.astro).
+ * Zonder JavaScript blijft de balk verborgen (`hidden`) en is alles zichtbaar.
+ * Mobiel: de chips scrollen horizontaal; de pagina zelf niet.
+ */
+import Icoon, { type IcoonNaam } from './Icoon.astro';
+
+interface Keuze {
+  waarde: string;
+  label: string;
+  icoon?: IcoonNaam;
+}
+
+interface Props {
+  /** Naam van de groep keuze-chips, bv. "Soort". */
+  groepLabel: string;
+  keuzes: Keuze[];
+  schakelaarsLabel?: string;
+  schakelaars?: Keuze[];
+  /** Blijft plakken onder de header tijdens het scrollen. */
+  sticky?: boolean;
+  class?: string;
+}
+
+const { groepLabel, keuzes, schakelaarsLabel = 'Extra filters', schakelaars = [], sticky = false, class: klasse } = Astro.props;
+---
+
+<div class:list={['filterbalk', sticky && 'filterbalk--sticky', klasse]} hidden data-filterbalk>
+  <div class="container filterbalk__binnen">
+    <div class="filterbalk__chips" data-filterbalk-chips>
+      <div class="filterbalk__groep" role="group" aria-label={groepLabel}>
+        {
+          keuzes.map((k, i) => (
+            <button type="button" class="filterchip" aria-pressed={i === 0 ? 'true' : 'false'} data-filter-keuze={k.waarde}>
+              {k.icoon && <Icoon naam={k.icoon} grootte={16} />}
+              {k.label}
+            </button>
+          ))
+        }
+      </div>
+      {
+        schakelaars.length > 0 && (
+          <>
+            <span class="filterbalk__scheiding" aria-hidden="true" />
+            <div class="filterbalk__groep" role="group" aria-label={schakelaarsLabel}>
+              {schakelaars.map((k) => (
+                <button type="button" class="filterchip" aria-pressed="false" data-filter-schakelaar={k.waarde}>
+                  {k.icoon && <Icoon naam={k.icoon} grootte={16} />}
+                  {k.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )
+      }
+    </div>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-filter-aantal></p>
+</div>
+
+<style>
+  .filterbalk {
+    padding-block: var(--sp-3);
+    border-bottom: 1px solid var(--c-nude);
+    background: var(--c-bg);
+  }
+
+  .filterbalk[hidden] {
+    display: none;
+  }
+
+  /* Plakt onder de (compacte) header; de headerplek zelf is transparant */
+  .filterbalk--sticky {
+    position: sticky;
+    top: var(--header-h-compact);
+    z-index: 40;
+  }
+
+  /* Horizontaal scrollbaar, tot aan de schermrand */
+  .filterbalk__chips {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-inline: calc(-1 * var(--container-pad));
+    padding-inline: var(--container-pad);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .filterbalk__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterbalk__groep {
+    display: flex;
+    flex: none;
+    gap: var(--sp-2);
+  }
+
+  .filterbalk__scheiding {
+    flex: none;
+    width: 1px;
+    height: 28px;
+    margin-inline: var(--sp-2);
+    background: var(--c-nude);
+  }
+
+  .filterchip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--c-nude);
+    border-radius: var(--r-pill);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-family: var(--ff-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-sm) var(--ease-out),
+      border-color var(--dur-sm) var(--ease-out),
+      color var(--dur-sm) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .filterchip:hover {
+      background: var(--c-powder);
+    }
+  }
+
+  /* Actieve chip: framboos vulling, crème tekst (5,9:1) */
+  .filterchip[aria-pressed='true'],
+  .filterchip[aria-pressed='true']:hover {
+    border-color: var(--c-accent);
+    background: var(--c-accent);
+    color: var(--c-on-dark);
+  }
+
+  @media (min-width: 1024px) {
+    .filterbalk__chips {
+      justify-content: center;
+    }
+  }
+
+  /* ---- S38: schuivende "pill" naar de gekozen chip ------------------------
+     In rust heeft de actieve chip zelf de framboos vulling. Tijdens het
+     schuiven (.is-schuiven) zijn de chips doorzichtig en schuift de pill
+     (een framboos vlak, uitgeknipt met clip-path) eronder naar de nieuwe chip. */
+  .filterbalk__groep {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .filterbalk__groep :global(.filterbalk__pill) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--r-pill);
+    background: var(--c-accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: clip-path var(--dur-md) var(--ease-in-out);
+  }
+
+  .filterbalk__groep:global(.is-schuiven) .filterchip,
+  .filterbalk__groep:global(.is-schuiven) .filterchip:hover,
+  .filterbalk__groep:global(.is-schuiven) .filterchip[aria-pressed='true'] {
+    background-color: transparent;
+    transition-delay: 0ms, 0ms, 150ms;
+  }
+
+  .filterbalk__groep:global(.is-schuiven) .filterchip[aria-pressed='true'] {
+    border-color: transparent;
+  }
+</style>

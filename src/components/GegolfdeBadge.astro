@@ -1,0 +1,101 @@
+---
+/**
+ * Gegolfde ronde badge (design.md §4 Ornamenten, S14): cirkel met geschulpte
+ * rand in poederroze, cirkeltekst in framboos rond een hartje.
+ * Decoratief (aria-hidden): de tekst staat ook gewoon op de pagina.
+ * Het draaien van de tekst volgt in S36 (klasse .badge__tekst).
+ */
+interface Props {
+  tekst?: string;
+  /** Uniek id voor het tekstpad (meerdere badges op één pagina). */
+  id?: string;
+  class?: string;
+}
+
+const { tekst = 'Op bestelling · met liefde gebakken ·', id = 'badge', class: klasse } = Astro.props;
+
+// Geschulpte rand: N bogen tussen punten op een cirkel (straal R), die naar buiten bollen.
+const N = 18;
+const R = 90;
+const c = 100;
+const punten = Array.from({ length: N + 1 }, (_, i) => {
+  const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+  return [c + R * Math.cos(a), c + R * Math.sin(a)];
+});
+const koorde = 2 * R * Math.sin(Math.PI / N);
+const r = ((koorde / 2) * 1.08).toFixed(2);
+const rand =
+  `M${punten[0][0].toFixed(2)} ${punten[0][1].toFixed(2)}` +
+  punten
+    .slice(1)
+    .map(([x, y]) => ` A${r} ${r} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`)
+    .join('') +
+  ' Z';
+const padId = `${id}-cirkel`;
+const tekstStraal = 66;
+const omtrek = Math.round(2 * Math.PI * tekstStraal);
+---
+
+<svg
+  class:list={['badge', klasse]}
+  viewBox="0 0 200 200"
+  aria-hidden="true"
+  focusable="false"
+  data-badge
+>
+  <defs>
+    <path
+      id={padId}
+      d={`M${c} ${c - tekstStraal} a${tekstStraal} ${tekstStraal} 0 1 1 -0.01 0 Z`}
+    />
+  </defs>
+  <path class="badge__rand" d={rand} />
+  <circle class="badge__lijn" cx={c} cy={c} r={R - 12} />
+  <g class="badge__tekst">
+    <text>
+      <textPath href={`#${padId}`} textLength={omtrek - 6} lengthAdjust="spacing">{tekst.toUpperCase()}</textPath>
+    </text>
+  </g>
+  <path
+    class="badge__hart"
+    transform="translate(84 84) scale(1.33)"
+    d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+  />
+</svg>
+
+<style>
+  .badge {
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 8px 24px rgba(158, 74, 90, 0.12));
+  }
+
+  .badge__rand {
+    fill: var(--c-powder);
+    stroke: var(--c-surface);
+    stroke-width: 2;
+  }
+
+  .badge__lijn {
+    fill: none;
+    stroke: var(--c-rose-deco);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+  }
+
+  .badge__tekst {
+    transform-origin: 100px 100px;
+  }
+
+  .badge text {
+    fill: var(--c-accent);
+    font-family: var(--ff-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .badge__hart {
+    fill: var(--c-accent);
+  }
+</style>

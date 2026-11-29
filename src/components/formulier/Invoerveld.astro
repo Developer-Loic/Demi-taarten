@@ -1,0 +1,63 @@
+---
+/**
+ * Invoerveld (S13, design.md §6.8): tekst, e-mail, telefoon of datum.
+ * Zichtbaar label boven het veld (for/id). Verplicht: "*" + "(verplicht)"
+ * voor schermlezers + `required`. Met `fout` toont het veld meteen een
+ * foutmelding (aria-invalid + aria-describedby); in de browser doet
+ * src/scripts/formulier.ts hetzelfde na versturen.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import VeldLabel from './VeldLabel.astro';
+import VeldMeldingen from './VeldMeldingen.astro';
+import { veldIds } from '../../lib/veld';
+
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'name' | 'id'> & {
+  label: string;
+  naam: string;
+  type?: 'text' | 'email' | 'tel' | 'date';
+  id?: string;
+  verplicht?: boolean;
+  hulptekst?: string;
+  fout?: string;
+  /** Eigen foutmelding als het verplichte veld leeg is (bv. "Vul je naam in."). */
+  foutLeeg?: string;
+  class?: string;
+};
+
+const {
+  label,
+  naam,
+  type = 'text',
+  id = naam,
+  verplicht = false,
+  hulptekst,
+  fout,
+  foutLeeg,
+  class: klasse,
+  ...rest
+} = Astro.props;
+
+// Logische standaarden per type (overschrijfbaar via rest).
+const standaard: Record<string, Record<string, string>> = {
+  email: { autocomplete: 'email', inputmode: 'email' },
+  tel: { autocomplete: 'tel', inputmode: 'tel' },
+};
+const ids = veldIds(id, { hulptekst: !!hulptekst, fout: !!fout });
+---
+
+<div class:list={['veld', fout && 'is-ongeldig', klasse]} data-veld data-fout-id={ids.fout}>
+  <VeldLabel for={id} tekst={label} verplicht={verplicht} />
+  <input
+    class="veld__invoer"
+    id={id}
+    name={naam}
+    type={type}
+    required={verplicht}
+    aria-invalid={fout ? 'true' : undefined}
+    aria-describedby={ids.beschrijving}
+    data-fout-leeg={foutLeeg}
+    {...standaard[type]}
+    {...rest}
+  />
+  <VeldMeldingen hulptekst={hulptekst} hulpId={ids.hulp} fout={fout} foutId={ids.fout} />
+</div>

@@ -1,0 +1,425 @@
+---
+/**
+ * Lightbox voor de galerij (design.md §7.3 en §10, S20): modale <dialog>
+ * met de foto groot, bijschrift (Cormorant italic), teller "3 / 12",
+ * knoppen Vorige/Volgende en Sluiten.
+ * - Opent bij een klik op een tegel met data-galerij-tegel (de link wijst naar
+ *   de grote foto; data-bijschrift, data-groot-breedte/-hoogte; de alt komt
+ *   van de tegelfoto).
+ * - Bladert enkel door de zichtbare tegels (huidige filter), rondlopend.
+ * - Pijltjestoetsen, vegen (touch) en de knoppen bladeren; Esc, × of een klik
+ *   naast de foto sluiten. De aangeklikte tegel krijgt daarna weer focus.
+ * Desktop: foto gecentreerd met pijlen links en rechts. Mobiel: volledig scherm.
+ */
+import Icoon from './Icoon.astro';
+---
+
+<dialog class="lightbox" aria-label="Foto vergroot" data-lightbox>
+  <div class="lightbox__balk">
+    <p class="lightbox__teller" aria-hidden="true" data-lightbox-teller></p>
+    <button type="button" class="icoonknop lightbox__sluiten" aria-label="Sluiten" data-lightbox-sluiten>
+      <Icoon naam="sluiten" />
+    </button>
+  </div>
+
+  <div class="lightbox__podium" data-lightbox-podium>
+    <button type="button" class="lightbox__pijl lightbox__pijl--vorige" aria-label="Vorige foto" data-lightbox-vorige>
+      <Icoon naam="chevron-links" grootte={28} />
+    </button>
+    <figure class="lightbox__figuur">
+      <img class="lightbox__foto" src="data:," alt="" decoding="async" data-lightbox-foto />
+      <figcaption class="lightbox__bijschrift" data-lightbox-bijschrift></figcaption>
+    </figure>
+    <button type="button" class="lightbox__pijl lightbox__pijl--volgende" aria-label="Volgende foto" data-lightbox-volgende>
+      <Icoon naam="chevron-rechts" grootte={28} />
+    </button>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-lightbox-status></p>
+</dialog>
+
+<script>
+  import { bewegingBeperkt, easing, opElkePagina } from '../scripts/pagina';
+
+  const OPEN_MS = 450;
+  const DICHT_MS = 300;
+
+  /**
+   * Morph (S39): de grote foto start op de plek en maat van zijn tegel
+   * (zelfde "cover"-uitsnede via clip-path) en groeit naar zijn eindplek.
+   * Met de Web Animations API, zodat de lightbox tijdens de animatie gewoon
+   * klikken, toetsen en vegen ontvangt. `terug` = omgekeerd (krimpen).
+   */
+  function morph(foto: HTMLImageElement, tegelFoto: HTMLImageElement | null, terug: boolean): Animation | null {
+    if (!tegelFoto || typeof foto.animate !== 'function') return null;
+    const t = tegelFoto.getBoundingClientRect();
+    const f = foto.getBoundingClientRect();
+    if (!t.width || !t.height || !f.width || !f.height) return null;
+    const schaal = Math.max(t.width / f.width, t.height / f.height);
+    const zij = Math.max(0, (f.width - t.width / schaal) / 2);
+    const boven = Math.max(0, (f.height - t.height / schaal) / 2);
+    const dx = t.left + t.width / 2 - (f.left + f.width / 2);
+    const dy = t.top + t.height / 2 - (f.top + f.height / 2);
+    const klein = {
+      transform: `translate(${dx}px, ${dy}px) scale(${schaal})`,
+      clipPath: `inset(${boven}px ${zij}px round ${12 / schaal}px)`,
+    };
+    const groot = { transform: 'none', clipPath: 'inset(0px 0px round 0px)' };
+    return foto.animate(terug ? [groot, klein] : [klein, groot], {
+      duration: terug ? DICHT_MS : OPEN_MS,
+      easing: easing(terug ? '--ease-in' : '--ease-out'),
+      fill: terug ? 'forwards' : 'none',
+    });
+  }
+
+  /** Achtergrond en knoppen faden mee. */
+  function fade(dialoog: HTMLDialogElement, foto: HTMLImageElement, terug: boolean) {
+    const opties = { duration: terug ? DICHT_MS : 300, easing: 'linear', fill: terug ? 'forwards' : 'none' } as const;
+    const kf = terug ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }];
+    const anims = [dialoog.animate(kf, { ...opties, pseudoElement: '::backdrop' })];
+    // Het donkere vlak van de dialoog zelf fadet via een overlay-kleur op de achtergrond.
+    anims.push(
+      dialoog.animate(
+        terug
+          ? [{ backgroundColor: 'rgba(59, 42, 37, 0.94)' }, { backgroundColor: 'rgba(59, 42, 37, 0)' }]
+          : [{ backgroundColor: 'rgba(59, 42, 37, 0)' }, { backgroundColor: 'rgba(59, 42, 37, 0.94)' }],
+        opties,
+      ),
+    );
+    dialoog.querySelectorAll<HTMLElement>('.lightbox__balk, .lightbox__pijl, .lightbox__bijschrift').forEach((el) => {
+      if (el !== foto) anims.push(el.animate(kf, opties));
+    });
+    return anims;
+  }
+
+  /** Zonder Web Animations API of bij beperkte beweging: meteen (met enkel de CSS-fade). */
+  const zonderMorph = () => bewegingBeperkt() || typeof Element.prototype.animate !== 'function';
+
+  /** Wacht (kort) tot de grote foto gedecodeerd is, zodat hij niet als leeg vlak groeit. */
+  function wachtOpFoto(img: HTMLImageElement): Promise<void> {
+    if (!img.decode) return Promise.resolve();
+    return Promise.race([img.decode().catch(() => {}), new Promise<void>((r) => setTimeout(r, 400))]);
+  }
+
+  // Ook na een paginaovergang (S33): opnieuw opstarten op de nieuwe pagina.
+  opElkePagina((signal) => {
+    const dialoog = document.querySelector<HTMLDialogElement>('dialog[data-lightbox]');
+    if (!dialoog) return;
+
+    const foto = dialoog.querySelector<HTMLImageElement>('[data-lightbox-foto]')!;
+    const bijschrift = dialoog.querySelector<HTMLElement>('[data-lightbox-bijschrift]')!;
+    const teller = dialoog.querySelector<HTMLElement>('[data-lightbox-teller]')!;
+    const status = dialoog.querySelector<HTMLElement>('[data-lightbox-status]')!;
+    const podium = dialoog.querySelector<HTMLElement>('[data-lightbox-podium]')!;
+
+    let reeks: HTMLAnchorElement[] = [];
+    let index = 0;
+    let opener: HTMLAnchorElement | null = null;
+    let sluitend = false;
+
+    /** Enkel tegels die nu zichtbaar zijn (huidige filter). */
+    const zichtbareTegels = () =>
+      [...document.querySelectorAll<HTMLAnchorElement>('[data-galerij-tegel]')].filter((t) => !t.closest('[hidden]'));
+
+    const tegelFoto = (tegel: HTMLAnchorElement | undefined | null) => tegel?.querySelector('img') ?? null;
+    let lopend: Animation[] = [];
+    const stopLopend = () => {
+      lopend.forEach((a) => a.cancel());
+      lopend = [];
+    };
+
+    function toon(i: number) {
+      index = (i + reeks.length) % reeks.length;
+      const tegel = reeks[index];
+      const klein = tegelFoto(tegel);
+      foto.src = tegel.href;
+      foto.alt = klein?.alt ?? '';
+      if (tegel.dataset.grootBreedte) foto.width = Number(tegel.dataset.grootBreedte);
+      if (tegel.dataset.grootHoogte) foto.height = Number(tegel.dataset.grootHoogte);
+      bijschrift.textContent = tegel.dataset.bijschrift ?? '';
+      teller.textContent = `${index + 1} / ${reeks.length}`;
+      status.textContent = `Foto ${index + 1} van ${reeks.length}: ${tegel.dataset.bijschrift ?? ''}`;
+    }
+
+    const volgende = () => toon(index + 1);
+    const vorige = () => toon(index - 1);
+
+    /** Openen: de foto groeit vanuit zijn tegel naar groot (450ms, --ease-out). */
+    function open(tegel: HTMLAnchorElement) {
+      stopLopend();
+      sluitend = false;
+      reeks = zichtbareTegels();
+      opener = tegel;
+      toon(Math.max(0, reeks.indexOf(tegel)));
+      if (!dialoog!.open) dialoog!.showModal();
+      if (zonderMorph()) return; // enkel de CSS-fade van 150ms (beperkte beweging)
+      const klein = tegelFoto(tegel);
+      // Eerst onzichtbaar tot de foto klaar is, dan groeien vanuit de tegel.
+      foto.style.opacity = '0';
+      void wachtOpFoto(foto).then(() => {
+        foto.style.opacity = '';
+        if (!dialoog!.open || sluitend) return;
+        const a = morph(foto, klein, false);
+        lopend = [...(a ? [a] : []), ...fade(dialoog!, foto, false)];
+      });
+    }
+
+    /** Sluiten: de foto krimpt terug naar de tegel van de foto die nu getoond wordt. */
+    function sluit() {
+      if (!dialoog!.open || sluitend) return;
+      stopLopend();
+      foto.style.opacity = '';
+      if (zonderMorph()) {
+        dialoog!.close();
+        return;
+      }
+      sluitend = true;
+      const a = morph(foto, tegelFoto(reeks[index] ?? opener), true);
+      lopend = [...(a ? [a] : []), ...fade(dialoog!, foto, true)];
+      const klaar = () => {
+        if (!sluitend) return;
+        sluitend = false;
+        dialoog!.close();
+        stopLopend();
+      };
+      Promise.all(lopend.map((x) => x.finished)).then(klaar, () => {});
+      setTimeout(klaar, DICHT_MS + 80);
+    }
+
+    // Tegels hebben data-astro-reload, zodat de ClientRouter (S33) ze niet als
+    // paginanavigatie behandelt; hier opent de lightbox.
+    document.addEventListener(
+      'click',
+      (event) => {
+        const tegel = (event.target as Element | null)?.closest<HTMLAnchorElement>('[data-galerij-tegel]');
+        if (!tegel || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        open(tegel);
+      },
+      { signal },
+    );
+
+    dialoog.querySelector('[data-lightbox-volgende]')!.addEventListener('click', volgende);
+    dialoog.querySelector('[data-lightbox-vorige]')!.addEventListener('click', vorige);
+    dialoog.querySelector('[data-lightbox-sluiten]')!.addEventListener('click', sluit);
+
+    // Esc: met de krimp-animatie sluiten.
+    dialoog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      sluit();
+    });
+
+    dialoog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        volgende();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        vorige();
+      }
+    });
+
+    // Klik naast de foto (op het donkere vlak, niet op foto, bijschrift of knoppen) sluit.
+    let netGeveegd = false;
+    dialoog.addEventListener('click', (event) => {
+      if (netGeveegd) {
+        netGeveegd = false;
+        return;
+      }
+      const doel = event.target as Element;
+      if (doel.closest('button, img, figcaption')) return;
+      sluit();
+    });
+
+    // Vegen (touch/pen): horizontaal > 50px en meer horizontaal dan verticaal.
+    let start: { x: number; y: number; id: number } | null = null;
+    podium.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') return;
+      start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    });
+    podium.addEventListener('pointerup', (event) => {
+      if (!start || event.pointerId !== start.id) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        netGeveegd = true;
+        setTimeout(() => (netGeveegd = false), 400);
+        if (dx < 0) volgende();
+        else vorige();
+      }
+    });
+    podium.addEventListener('pointercancel', () => (start = null));
+
+    dialoog.addEventListener('close', () => {
+      opener?.focus();
+      opener = null;
+    });
+  });
+</script>
+
+<style>
+  /* Volledig scherm, donker vlak (chocolade 92%) */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(59, 42, 37, 0.94);
+    color: var(--c-on-dark);
+    --focus-kleur: var(--c-rose-deco);
+    overscroll-behavior: contain;
+  }
+
+  .lightbox[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Beperkte beweging: enkel een korte fade (S39) */
+  @keyframes lightbox-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  :global(html.minder-beweging) .lightbox[open] {
+    animation: lightbox-fade var(--dur-reduced) linear;
+    /* bewust gekozen korte fade: wint van het vangnet (beweging.css) */
+    animation-duration: var(--dur-reduced) !important;
+  }
+
+  .lightbox::backdrop {
+    background: rgba(59, 42, 37, 0.4);
+  }
+
+  .lightbox__balk {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-2) var(--sp-2) 0 var(--sp-5);
+  }
+
+  .lightbox__teller {
+    margin: 0;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+  }
+
+  .lightbox__sluiten {
+    color: var(--c-on-dark);
+  }
+
+  .lightbox__sluiten:hover {
+    background: rgba(251, 244, 241, 0.15);
+    color: var(--c-on-dark);
+  }
+
+  .lightbox__podium {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr;
+    align-items: center;
+    min-height: 0;
+    padding: var(--sp-2) var(--sp-3) var(--sp-5);
+    /* Horizontaal vegen is voor de lightbox */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .lightbox__figuur {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 0;
+    margin: 0;
+  }
+
+  .lightbox__foto {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100vh - 170px);
+    max-height: calc(100dvh - 170px);
+    border-radius: var(--r-md);
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .lightbox__bijschrift {
+    max-width: 40ch;
+    font-family: var(--ff-heading);
+    font-size: 1.375rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* Pijlen: mobiel over de foto (onderaan), desktop links en rechts */
+  .lightbox__pijl {
+    position: absolute;
+    bottom: var(--sp-5);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid rgba(251, 244, 241, 0.5);
+    border-radius: 50%;
+    background: rgba(59, 42, 37, 0.55);
+    color: var(--c-on-dark);
+    cursor: pointer;
+    transition: background-color var(--dur-sm) var(--ease-out);
+  }
+
+  .lightbox__pijl:hover {
+    background: rgba(158, 74, 90, 0.85);
+  }
+
+  .lightbox__pijl--vorige {
+    left: var(--sp-3);
+  }
+
+  .lightbox__pijl--volgende {
+    right: var(--sp-3);
+  }
+
+  @media (min-width: 768px) {
+    .lightbox__podium {
+      grid-template-columns: 56px minmax(0, 1fr) 56px;
+      gap: var(--sp-5);
+      padding: var(--sp-3) var(--sp-6) var(--sp-6);
+    }
+
+    .lightbox__pijl {
+      position: static;
+      width: 56px;
+      height: 56px;
+    }
+
+    /* Volgorde in het raster: ‹ foto › */
+    .lightbox__pijl--vorige {
+      grid-column: 1;
+    }
+
+    .lightbox__figuur {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .lightbox__pijl--volgende {
+      grid-column: 3;
+    }
+  }
+</style>

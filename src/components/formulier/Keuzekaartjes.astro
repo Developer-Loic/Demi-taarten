@@ -1,0 +1,89 @@
+---
+/**
+ * Keuzekaartjes (S13, design.md §6.8): een radiogroep in een <fieldset>,
+ * met elke optie als kaartje. De radioknoppen zijn echt (onzichtbaar over
+ * het kaartje gelegd), dus Tab en pijltjestoetsen werken zoals gewoonlijk.
+ * Gekozen = framboos rand, poederroze achtergrond en vinkje.
+ */
+import Icoon from '../Icoon.astro';
+import VeldLabel from './VeldLabel.astro';
+import VeldMeldingen from './VeldMeldingen.astro';
+import { veldIds } from '../../lib/veld';
+
+export interface Keuzekaartje {
+  waarde: string;
+  titel: string;
+  tekst?: string;
+}
+
+interface Props {
+  legende: string;
+  naam: string;
+  opties: Keuzekaartje[];
+  gekozen?: string;
+  id?: string;
+  verplicht?: boolean;
+  hulptekst?: string;
+  fout?: string;
+  foutLeeg?: string;
+  class?: string;
+}
+
+const {
+  legende,
+  naam,
+  opties,
+  gekozen,
+  id = naam,
+  verplicht = false,
+  hulptekst,
+  fout,
+  foutLeeg,
+  class: klasse,
+} = Astro.props;
+
+const ids = veldIds(id, { hulptekst: !!hulptekst, fout: !!fout });
+---
+
+<fieldset
+  class:list={['keuzegroep', fout && 'is-ongeldig', klasse]}
+  id={id}
+  aria-describedby={ids.beschrijving}
+  data-veld
+  data-fout-id={ids.fout}
+>
+  <VeldLabel als="legend" tekst={legende} verplicht={verplicht} />
+  <div class="keuzegroep__opties">
+    {
+      opties.map((o) => {
+        const optieId = `${id}-${o.waarde}`;
+        return (
+          <label class="keuzekaart" for={optieId}>
+            <input
+              class="keuzekaart__radio"
+              type="radio"
+              id={optieId}
+              name={naam}
+              value={o.waarde}
+              checked={o.waarde === gekozen}
+              required={verplicht}
+              aria-invalid={fout ? 'true' : undefined}
+              aria-describedby={[o.tekst && `${optieId}-tekst`, fout && ids.fout].filter(Boolean).join(' ') || undefined}
+              data-fout-leeg={foutLeeg}
+            />
+            <span class="keuzekaart__vinkje" aria-hidden="true">
+              <Icoon naam="vinkje" grootte={16} />
+            </span>
+            <span class="keuzekaart__titel">{o.titel}</span>
+            {o.tekst && (
+              <span class="keuzekaart__tekst" id={`${optieId}-tekst`}>
+                {o.tekst}
+              </span>
+            )}
+          </label>
+        );
+      })
+    }
+  </div>
+  <VeldMeldingen hulptekst={hulptekst} hulpId={ids.hulp} fout={fout} foutId={ids.fout} />
+</fieldset>

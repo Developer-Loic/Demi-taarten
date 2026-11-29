@@ -1,0 +1,59 @@
+---
+/**
+ * Paginakop (design.md §7.2/§7.3, S17/S19): poederroze vlak, gecentreerd,
+ * met eyebrow, h1 (accentwoord tussen sterretjes), optionele intro en
+ * optioneel strikje. Compacter op mobiel.
+ */
+import SectieTitel from './SectieTitel.astro';
+import StrikScheider from './StrikScheider.astro';
+
+interface Props {
+  eyebrow: string;
+  titel: string;
+  intro?: string;
+  strik?: boolean;
+  id?: string;
+}
+
+const { eyebrow, titel, intro, strik = true, id = 'paginatitel' } = Astro.props;
+---
+
+<div class="paginakop" data-paginakop>
+  <div class="container paginakop__binnen">
+    <SectieTitel eyebrow={eyebrow} titel={titel} niveau={1} ornament="geen" id={id} class="paginakop__titel" />
+    {intro && <p class="paginakop__intro">{intro}</p>}
+    {strik && <StrikScheider class="paginakop__strik" />}
+  </div>
+</div>
+
+<style>
+  .paginakop {
+    padding-block: var(--sp-6) var(--sp-6);
+    background: var(--c-powder);
+    text-align: center;
+  }
+
+  .paginakop :global(.paginakop__titel) {
+    margin-bottom: 0;
+  }
+
+  .paginakop__intro {
+    max-width: 52ch;
+    margin: var(--sp-3) auto 0;
+    color: var(--c-text-muted);
+  }
+
+  .paginakop :global(.paginakop__strik) {
+    margin-top: var(--sp-5);
+  }
+
+  @media (min-width: 768px) {
+    .paginakop {
+      padding-block: var(--sp-8) var(--sp-7);
+    }
+
+    .paginakop__intro {
+      margin-top: var(--sp-4);
+    }
+  }
+</style>

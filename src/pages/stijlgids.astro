@@ -1,0 +1,798 @@
+---
+/**
+ * Tijdelijke stijlgids (S02) – niet in de navigatie, noindex.
+ * Toont alle design tokens zodat ze visueel gecontroleerd kunnen worden.
+ */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
+import { site } from '../config/site';
+import { allergeen, sorteerAllergenen } from '../data/allergenen';
+import { CATEGORIE_NAMEN } from '../data/product-schema';
+import Icoon from '../components/Icoon.astro';
+import Knop from '../components/Knop.astro';
+import SectieTitel from '../components/SectieTitel.astro';
+import StrikScheider from '../components/StrikScheider.astro';
+import KaramelLijn from '../components/KaramelLijn.astro';
+import Bloemtak from '../components/Bloemtak.astro';
+import ProductCard from '../components/ProductCard.astro';
+import InstagramSection from '../components/InstagramSection.astro';
+import CtaBand from '../components/CtaBand.astro';
+import NieuwsbriefBand from '../components/NieuwsbriefBand.astro';
+import Invoerveld from '../components/formulier/Invoerveld.astro';
+import Keuzelijst from '../components/formulier/Keuzelijst.astro';
+import Tekstvak from '../components/formulier/Tekstvak.astro';
+import Vinkvak from '../components/formulier/Vinkvak.astro';
+import Keuzekaartjes from '../components/formulier/Keuzekaartjes.astro';
+import Succesmelding from '../components/formulier/Succesmelding.astro';
+
+const producten = await getCollection('producten');
+// S09: drie voorbeeldkaarten (met label "Bestseller", met "Vegan" + "Glutenvrij", zonder label)
+const kaartSlugs = ['framboos-pistache-cake', 'vegan-chocolademousse', 'citroen-yoghurtcake'];
+const kaartProducten = kaartSlugs.map((slug) => producten.find((p) => p.data.slug === slug)!.data);
+const euro = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
+
+const kleuren = [
+  { token: '--c-bg', naam: 'Crème-blush', hex: '#FBF4F1', rol: 'Hoofdachtergrond' },
+  { token: '--c-surface', naam: 'Wit-room', hex: '#FFFBF9', rol: 'Kaarten, formulieren, panelen' },
+  { token: '--c-powder', naam: 'Poederroze', hex: '#F3E1DA', rol: 'Afwisselende secties, chips' },
+  { token: '--c-nude', naam: 'Nude', hex: '#E8CFC4', rol: 'Randen, scheidingslijnen' },
+  { token: '--c-rose-deco', naam: 'Lichtroze', hex: '#E3A9B0', rol: 'Alleen decoratief' },
+  { token: '--c-gold', naam: 'Karamel', hex: '#C8957E', rol: 'Lijntjes, sterren (decoratief)' },
+  { token: '--c-accent', naam: 'Framboosroze', hex: '#9E4A5A', rol: 'Knoppen, links, script' },
+  { token: '--c-accent-hover', naam: 'Diep framboos', hex: '#843C4B', rol: 'Hover/active' },
+  { token: '--c-green', naam: 'Patisseriegroen', hex: '#1F3D36', rol: 'Balk, CTA-band, footerbalk' },
+  { token: '--c-green-soft', naam: 'Saliegroen', hex: '#DCE5E0', rol: 'Labels vegan/glutenvrij' },
+  { token: '--c-text', naam: 'Chocolade', hex: '#3B2A25', rol: 'Hoofdtekst en titels' },
+  { token: '--c-text-muted', naam: 'Cacao', hex: '#6E5A54', rol: 'Secundaire tekst' },
+  { token: '--c-on-dark', naam: 'Crème', hex: '#FBF4F1', rol: 'Tekst op groen' },
+  { token: '--c-error', naam: 'Kersrood', hex: '#A3302F', rol: 'Foutmeldingen' },
+  { token: '--c-success', naam: 'Pistache-donker', hex: '#2F6B4F', rol: 'Bevestigingen' },
+];
+
+const tekstgroottes = [
+  { token: '--fs-display', omschrijving: 'Hero-titel · 44 → 72px', klasse: 'display' },
+  { token: '--fs-h1', omschrijving: 'Paginatitel · 36 → 52px', tag: 'h1' },
+  { token: '--fs-h2', omschrijving: 'Sectietitel · 30 → 40px', tag: 'h2' },
+  { token: '--fs-h3', omschrijving: 'Kaarttitel · 20 → 24px', tag: 'h3' },
+  { token: '--fs-lead', omschrijving: 'Intro/ondertitel · 18 → 22px', klasse: 'lead' },
+  { token: '--fs-body', omschrijving: 'Tekst · 16 → 17px', klasse: '' },
+  { token: '--fs-small', omschrijving: 'Bijschrift · 14px', klasse: 'small' },
+  { token: '--fs-label', omschrijving: 'Label/eyebrow · 12 → 13px', klasse: 'label' },
+];
+
+const spacing = ['--sp-1', '--sp-2', '--sp-3', '--sp-4', '--sp-5', '--sp-6', '--sp-7', '--sp-8', '--sp-9', '--sp-10'];
+const hoeken = ['--r-sm', '--r-md', '--r-lg', '--r-arch', '--r-pill'];
+const schaduwen = ['--sh-1', '--sh-2', '--sh-3'];
+---
+
+<BaseLayout
+  title="Stijlgids – Demi-taarten"
+  description="Interne stijlgids van Demi-taarten met de kleuren, lettertypes, knoppen, formulierelementen en andere bouwstenen van de website. Niet voor bezoekers."
+  noindex
+>
+  <div class="stijlgids">
+    <header class="sg-kop">
+      <div class="container">
+        <span class="eyebrow">Stijlgids</span>
+        <h1 class="display" data-testid="hero-titel">Elk feest verdient iets <span class="script">zoets</span></h1>
+        <p class="lead">Tijdelijke pagina om de design tokens te controleren.</p>
+      </div>
+    </header>
+
+    <section class="sg-sectie" aria-labelledby="sg-kleuren">
+      <div class="container">
+        <span class="eyebrow">§2</span>
+        <h2 id="sg-kleuren">Kleuren</h2>
+        <ul class="sg-kleuren" role="list">
+          {kleuren.map((k) => (
+            <li class="sg-kleur">
+              <span class="sg-staal" style={`background: var(${k.token})`} aria-hidden="true"></span>
+              <span class="sg-kleur-naam">{k.naam}</span>
+              <code>{k.token}</code>
+              <span class="small muted">{k.hex} · {k.rol}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="sg-sectie sg-sectie--powder" aria-labelledby="sg-typo">
+      <div class="container">
+        <span class="eyebrow">§3</span>
+        <h2 id="sg-typo">Typografie</h2>
+        <dl class="sg-typo">
+          {tekstgroottes.map((t) => (
+            <div class="sg-typo-rij">
+              <dt class="small muted"><code>{t.token}</code> – {t.omschrijving}</dt>
+              <dd>
+                {t.tag === 'h1' && <h1 data-geen-morph>Onze lekkernijen</h1>}
+                {t.tag === 'h2' && <h2>Uit het aanbod</h2>}
+                {t.tag === 'h3' && <h3>Framboos-pistache cake</h3>}
+                {!t.tag && <p class={t.klasse}>Gebakken met liefde, op bestelling</p>}
+              </dd>
+            </div>
+          ))}
+          <div class="sg-typo-rij">
+            <dt class="small muted"><code>.script</code> – Parisienne, framboos (1.15× titel)</dt>
+            <dd><h2>Gebakken met <span class="script" data-testid="script-voorbeeld">liefde</span></h2></dd>
+          </div>
+          <div class="sg-typo-rij">
+            <dt class="small muted"><code>.eyebrow</code> – label in framboos</dt>
+            <dd><span class="eyebrow" data-testid="eyebrow-voorbeeld">Onze favorieten</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sg-sectie" aria-labelledby="sg-tekst">
+      <div class="container--narrow prose">
+        <span class="eyebrow">Lopende tekst</span>
+        <h2 id="sg-tekst">Smalle tekstcontainer (720px)</h2>
+        <p data-testid="lopende-tekst">
+          Elke taart wordt met de hand gemaakt in een klein atelier aan huis. Ik werk met verse
+          ingrediënten, echte boter en seizoensfruit. Bestel minstens drie dagen op voorhand, dan
+          heb ik de tijd om alles met zorg voor te bereiden. Deze alinea toont de maximale
+          regellengte van ongeveer 65 tekens.
+        </p>
+      </div>
+    </section>
+
+    <section class="sg-sectie sg-sectie--powder" aria-labelledby="sg-ruimte">
+      <div class="container">
+        <span class="eyebrow">§4</span>
+        <h2 id="sg-ruimte">Spacing, hoeken en schaduwen</h2>
+
+        <h3>Spacing</h3>
+        <ul class="sg-spacing" role="list">
+          {spacing.map((s) => (
+            <li>
+              <span class="sg-balk" style={`width: var(${s})`} aria-hidden="true"></span>
+              <code>{s}</code>
+            </li>
+          ))}
+        </ul>
+
+        <h3>Hoeken</h3>
+        <ul class="sg-blokken" role="list">
+          {hoeken.map((r) => (
+            <li>
+              <span class="sg-blok" style={`border-radius: var(${r})`} aria-hidden="true"></span>
+              <code>{r}</code>
+            </li>
+          ))}
+        </ul>
+
+        <h3>Schaduwen</h3>
+        <ul class="sg-blokken" role="list">
+          {schaduwen.map((s) => (
+            <li>
+              <span class="sg-blok sg-blok--surface" style={`box-shadow: var(${s})`} aria-hidden="true"></span>
+              <code>{s}</code>
+            </li>
+          ))}
+        </ul>
+
+        <h3>Glas-effect</h3>
+        <div class="sg-glas-achtergrond">
+          <div class="glass sg-glas">
+            <p class="label">.glass</p>
+            <p class="small">Halftransparant met blur; zonder <code>backdrop-filter</code> effen wit-room.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-sectie" aria-labelledby="sg-producten">
+      <div class="container">
+        <span class="eyebrow">Productdata (voorbeeld)</span>
+        <h2 id="sg-producten">Producten <span class="small muted" data-testid="product-aantal">({producten.length})</span></h2>
+        <ul class="sg-producten" role="list" data-testid="product-lijst">
+          {producten.map(({ data: p }) => (
+            <li class="sg-product" data-slug={p.slug} data-categorie={p.categorie}>
+              <Image src={p.foto} alt={p.fotoAlt} width={160} height={200} class="sg-product-foto" loading="lazy" />
+              <div class="sg-product-tekst">
+                <span class="label muted">{CATEGORIE_NAMEN[p.categorie]}</span>
+                <h3>{p.naam}</h3>
+                <p class="small">{p.beschrijving}</p>
+                <p class="small">
+                  <strong>vanaf {euro.format(p.prijsVanaf)}</strong> · {p.porties}
+                  {p.favoriet && <> · favoriet</>}
+                  {p.labels.length > 0 && <> · {p.labels.join(', ')}</>}
+                </p>
+                <p class="small">
+                  Ingrediënten:{' '}
+                  {p.ingredienten.map((ing, i) => (
+                    <>
+                      {ing.allergeen ? <strong>{ing.naam}</strong> : ing.naam}
+                      {i < p.ingredienten.length - 1 ? ', ' : '.'}
+                    </>
+                  ))}
+                </p>
+                <p class="small">
+                  Bevat: {p.allergenen.length ? sorteerAllergenen(p.allergenen).map((a) => allergeen(a).naam).join(', ') : 'geen'}
+                  {p.sporen.length > 0 && (
+                    <>
+                      {' '}· Kan sporen bevatten van: {sorteerAllergenen(p.sporen).map((a) => allergeen(a).naam).join(', ')}
+                    </>
+                  )}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <h3>Site-instellingen</h3>
+        <dl class="sg-instellingen" data-testid="site-instellingen">
+          <dt>Minimale bestellingstermijn</dt><dd>{site.minBestelTermijnDagen} dagen</dd>
+          <dt>Aankondigingsbalk</dt><dd>{site.aankondiging}</dd>
+          <dt>Instagram</dt><dd>{site.instagram.naam} – {site.instagram.url}</dd>
+          <dt>E-mail</dt><dd>{site.contact.email}</dd>
+          <dt>Telefoon</dt><dd>{site.contact.telefoon}</dd>
+          <dt>Regio / afhaaladres</dt><dd>{site.contact.regio} – {site.contact.afhaaladres}</dd>
+          <dt>Afhaalmomenten</dt><dd>{site.afhaalmomenten.map((m) => `${m.dag} ${m.uren}`).join(' · ')}</dd>
+          <dt>Formulier-eindpunt</dt><dd>{site.formulierEindpunt || '(leeg – mailto)'}</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sg-sectie" aria-labelledby="sg-logo" data-testid="logo-varianten">
+      <div class="container">
+        <span class="label">Logo (S04)</span>
+        <h2 id="sg-logo">Logovarianten</h2>
+        <div class="sg-logos">
+          <div><p class="small muted">Header</p><Logo variant="header" /></div>
+          <div><p class="small muted">Footer</p><Logo variant="footer" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-sectie sg-sectie--groen" aria-labelledby="sg-groen">
+      <div class="container">
+        <span class="label">Op groen</span>
+        <h2 id="sg-groen">Tekst in crème op patisseriegroen</h2>
+        <p class="small">Logo op groen</p>
+        <Logo variant="op-groen" />
+      </div>
+    </section>
+
+    <!-- ================= S08 – knoppen, sectietitels, ornamenten ================= -->
+    <section class="sg-sectie" aria-labelledby="sg-knoppen" data-testid="sg-knoppen">
+      <div class="container">
+        <span class="label">Componenten (S08)</span>
+        <h2 id="sg-knoppen">Knoppen</h2>
+        <p class="small muted">Op crème-blush: primair, secundair, donker, klein en uitgeschakeld (als knop en als link).</p>
+        <div class="sg-rij">
+          <Knop href="/bestellen" data-testid="knop-primair">Bestel nu</Knop>
+          <Knop variant="secundair" data-testid="knop-secundair">Bekijk het aanbod</Knop>
+          <Knop variant="donker" data-testid="knop-donker">Meer over mij</Knop>
+          <Knop variant="secundair" klein data-testid="knop-klein"><Icoon naam="info" grootte={18} />Allergenen</Knop>
+          <Knop disabled data-testid="knop-uit">Uitgeschakeld</Knop>
+          <Knop href="/aanbod" disabled data-testid="link-uit">Link uitgeschakeld</Knop>
+        </div>
+
+        <div class="sg-vlak sg-vlak--powder">
+          <p class="small muted">Op poederroze: donkere knop.</p>
+          <div class="sg-rij">
+            <Knop variant="donker" href="/over-mij">Meer over mij</Knop>
+            <Knop variant="secundair" href="/aanbod">Volledig aanbod</Knop>
+          </div>
+        </div>
+
+        <div class="sg-vlak sg-vlak--groen op-groen" data-testid="sg-op-groen">
+          <p class="small">Op groen: donker-omgekeerd (crème met groene tekst); focus-outline lichtroze.</p>
+          <div class="sg-rij">
+            <Knop variant="donker-omgekeerd" href="/bestellen" data-testid="knop-omgekeerd">Bestel op maat</Knop>
+            <Knop data-testid="knop-primair-groen">Inschrijven</Knop>
+          </div>
+        </div>
+
+        <h3>Tekstlink en icoonknop</h3>
+        <p data-testid="sg-tekstlink-zin">
+          In lopende tekst staat een <a class="tekstlink" href="/contact" data-testid="tekstlink">tekstlink naar Contact</a>,
+          framboos en onderlijnd.
+        </p>
+        <div class="sg-rij">
+          <button type="button" class="icoonknop" aria-label="Sluiten (voorbeeld)" data-testid="icoonknop"><Icoon naam="sluiten" /></button>
+          <button type="button" class="icoonknop" aria-label="Eén meer (voorbeeld)"><Icoon naam="plus" /></button>
+          <a class="icoonknop" href="/winkelmandje" aria-label="Winkelmandje (voorbeeld)"><Icoon naam="mandje" /></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-sectie sg-sectie--powder" aria-labelledby="sg-titels" data-testid="sg-sectietitels">
+      <div class="container">
+        <span class="label">Componenten (S08)</span>
+        <h2 id="sg-titels">Sectietitels</h2>
+        <div class="sg-titels">
+          <div data-testid="sectietitel-midden">
+            <SectieTitel eyebrow="Onze favorieten" titel="Uit het *aanbod*" />
+          </div>
+          <div data-testid="sectietitel-links">
+            <SectieTitel eyebrow="Over mij" titel="Gebakken met *liefde*" uitlijning="links" niveau={3} />
+          </div>
+          <div data-testid="sectietitel-karamel">
+            <SectieTitel eyebrow="Zo eenvoudig" titel="Hoe werkt bestellen?" niveau={3} strikKleur="karamel" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-sectie bloemtak-vlak" aria-labelledby="sg-ornamenten" data-testid="sg-ornamenten">
+      <Bloemtak hoek="linksboven" />
+      <Bloemtak hoek="rechtsonder" />
+      <div class="container">
+        <span class="label">Componenten (S08)</span>
+        <h2 id="sg-ornamenten">Ornamenten</h2>
+        <p class="small muted">Strikje-scheider (lichtroze en karamel), karamel lijntje en bloemtakken in de hoeken van deze sectie.</p>
+        <div class="sg-ornamenten">
+          <StrikScheider />
+          <StrikScheider kleur="karamel" />
+          <KaramelLijn />
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= S09/S10 – productkaart en allergenenpaneel ================= -->
+    <section class="sg-sectie sg-sectie--powder" aria-labelledby="sg-productkaart" data-testid="sg-productkaarten">
+      <div class="container">
+        <span class="label">Componenten (S09 en S10)</span>
+        <h2 id="sg-productkaart">Productkaart</h2>
+        <p class="small muted">Raster: 1 kolom onder 480px, 2 kolommen vanaf 480px, 3 vanaf 1024px. De knop Allergenen opent het paneel.</p>
+        <ul class="productraster" role="list" data-testid="productraster">
+          {kaartProducten.map((p) => (
+            <li>
+              <ProductCard product={p} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= S11 – Instagram-sectie ================= -->
+    <div class="sg-component" data-testid="sg-instagram">
+      <div class="container sg-component__kop">
+        <span class="label">Component (S11)</span>
+        <h2>Instagram-sectie</h2>
+      </div>
+      <InstagramSection />
+    </div>
+
+    <!-- ================= S12 – CTA- en nieuwsbrief-band ================= -->
+    <div class="sg-component" data-testid="sg-banden">
+      <div class="container sg-component__kop sg-component__kop--met-ruimte">
+        <span class="label">Componenten (S12)</span>
+        <h2>CTA- en nieuwsbrief-band</h2>
+        <p class="small muted">Standaard-CTA, CTA met eigen tekst (zoals op Over mij) en de nieuwsbrief-band.</p>
+      </div>
+      <div data-testid="cta-standaard"><CtaBand /></div>
+      <div class="sg-tussen" data-testid="cta-eigen">
+        <CtaBand titel="Zin in iets *zoets*?" knopTekst="Bekijk het aanbod" knopHref="/aanbod" id="cta-titel-2" />
+      </div>
+      <div class="sg-tussen" data-testid="nieuwsbrief"><NieuwsbriefBand /></div>
+    </div>
+
+    <!-- ================= S13 – formulierelementen ================= -->
+    <section class="sg-sectie" aria-labelledby="sg-formulieren" data-testid="sg-formulieren">
+      <div class="container--narrow">
+        <span class="label">Componenten (S13)</span>
+        <h2 id="sg-formulieren">Formulierelementen</h2>
+        <p class="small muted">
+          Voorbeeldformulier: verstuur het leeg om de foutmeldingen te zien. Er wordt niets verstuurd.
+        </p>
+
+        <form class="sg-formulier" data-demo-formulier data-testid="demo-formulier">
+          <Invoerveld label="Naam" naam="naam" id="demo-naam" verplicht autocomplete="name" foutLeeg="Vul je naam in." />
+          <Invoerveld label="E-mail" naam="email" id="demo-email" type="email" verplicht />
+          <Invoerveld
+            label="Telefoon"
+            naam="telefoon"
+            id="demo-telefoon"
+            type="tel"
+            pattern="[+]?[0-9 ]{8,}"
+            hulptekst="Zodat ik je kan bellen bij een vraag over je bestelling."
+          />
+          <Invoerveld
+            label="Gewenste datum"
+            naam="datum"
+            id="demo-datum"
+            type="date"
+            verplicht
+            data-min-dagen={site.minBestelTermijnDagen}
+            hulptekst={`Minstens ${site.minBestelTermijnDagen} dagen op voorhand.`}
+          />
+          <Keuzelijst
+            label="Gelegenheid"
+            naam="gelegenheid"
+            id="demo-gelegenheid"
+            opties={[
+              { waarde: 'verjaardag', tekst: 'Verjaardag' },
+              { waarde: 'huwelijk', tekst: 'Huwelijk' },
+              { waarde: 'doop', tekst: 'Doop of babyshower' },
+              { waarde: 'andere', tekst: 'Andere' },
+            ]}
+          />
+          <Keuzekaartjes
+            legende="Afhalen of leveren"
+            naam="levering"
+            id="demo-levering"
+            verplicht
+            opties={[
+              { waarde: 'afhalen', titel: 'Afhalen', tekst: site.contact.regio },
+              { waarde: 'leveren', titel: 'Leveren', tekst: 'Leveringskost n.t.b.' },
+            ]}
+          />
+          <Tekstvak
+            label="Allergieën of opmerkingen"
+            naam="opmerking"
+            id="demo-opmerking"
+            placeholder="Bv. zonder noten, tekst op de taart …"
+          />
+          <Vinkvak naam="voorwaarden" id="demo-voorwaarden" verplicht>
+            Ik ga akkoord met de <a class="tekstlink" href="/voorwaarden">algemene voorwaarden</a>
+          </Vinkvak>
+          <Knop type="submit" data-testid="demo-verstuur">Verstuur</Knop>
+        </form>
+
+        <Succesmelding titel="Bedankt! Je bericht is goed ontvangen." verborgen id="demo-succes">
+          <p>Dit is een voorbeeld: er werd niets verstuurd.</p>
+        </Succesmelding>
+
+        <h3 class="sg-formulier__kop">Foutvoorbeeld</h3>
+        <div data-testid="fout-voorbeeld">
+          <Invoerveld
+            label="E-mail"
+            naam="email-fout"
+            id="voorbeeld-email-fout"
+            type="email"
+            verplicht
+            value="demi@"
+            fout="Vul een geldig e-mailadres in, bv. naam@voorbeeld.be."
+          />
+        </div>
+
+        <h3 class="sg-formulier__kop">Succesvoorbeeld</h3>
+        <div class="sg-glas-achtergrond" data-testid="succes-voorbeeld">
+          <Succesmelding titel="Bedankt! Je bestelling is goed ontvangen.">
+            <p>Je krijgt binnen 2 werkdagen een bevestiging per mail.</p>
+          </Succesmelding>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { koppelValidatie, zetMinDatum } from '../scripts/formulier';
+  import { verstuurFormulier } from '../scripts/verstuur-formulier';
+  import { opElkePagina } from '../scripts/pagina';
+
+  // Ook na een paginaovergang (S33): opnieuw opstarten op de nieuwe pagina.
+  opElkePagina((signal) => {
+    // Enkel op de stijlgids: zodat de tests de verstuur-hulpfunctie kunnen oproepen.
+    (window as unknown as { demiVerstuurFormulier: typeof verstuurFormulier }).demiVerstuurFormulier =
+      verstuurFormulier;
+
+    const form = document.querySelector<HTMLFormElement>('[data-demo-formulier]');
+    if (form) {
+      form.querySelectorAll<HTMLInputElement>('input[data-min-dagen]').forEach((veld) => {
+        zetMinDatum(veld, Number(veld.dataset.minDagen));
+      });
+      koppelValidatie(form, {
+        bijGeldig: () => {
+          const succes = document.getElementById('demo-succes');
+          if (succes) succes.hidden = false;
+        },
+      });
+    }
+  });
+</script>
+
+<style>
+  .sg-kop {
+    padding-block: var(--sp-8);
+    background: var(--c-powder);
+  }
+
+  .sg-sectie {
+    padding-block: var(--sp-8);
+  }
+
+  .sg-sectie--powder {
+    background: var(--c-powder);
+  }
+
+  .sg-sectie--groen {
+    background: var(--c-green);
+    color: var(--c-on-dark);
+  }
+
+  .sg-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-7);
+  }
+
+  .sg-sectie--groen h2 {
+    color: var(--c-on-dark);
+  }
+
+  .sg-sectie--groen .label {
+    color: var(--c-rose-deco);
+  }
+
+  @media (min-width: 1024px) {
+    .sg-kop,
+    .sg-sectie {
+      padding-block: var(--sp-9);
+    }
+  }
+
+  ul[role='list'] {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sg-kleuren {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--sp-4);
+  }
+
+  @media (min-width: 768px) {
+    .sg-kleuren {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sg-kleuren {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  .sg-kleur {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+
+  .sg-staal {
+    display: block;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--r-md);
+    border: 1px solid var(--c-nude);
+  }
+
+  .sg-kleur-naam {
+    font-weight: 500;
+  }
+
+  code {
+    font-size: var(--fs-small);
+    overflow-wrap: anywhere;
+  }
+
+  .sg-typo {
+    margin: 0;
+  }
+
+  .sg-typo-rij {
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--c-nude);
+  }
+
+  .sg-typo dd {
+    margin: var(--sp-2) 0 0;
+  }
+
+  .sg-typo dd > * {
+    margin-bottom: 0;
+  }
+
+  .sg-spacing li {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-2);
+  }
+
+  .sg-balk {
+    display: block;
+    height: 12px;
+    background: var(--c-accent);
+    border-radius: 2px;
+  }
+
+  .sg-blokken {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-6);
+    margin-bottom: var(--sp-6);
+  }
+
+  .sg-blokken li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .sg-blok {
+    display: block;
+    width: 96px;
+    height: 120px;
+    background: var(--c-nude);
+  }
+
+  .sg-blok--surface {
+    background: var(--c-surface);
+    border-radius: var(--r-lg);
+  }
+
+  .sg-glas-achtergrond {
+    padding: var(--sp-6);
+    border-radius: var(--r-lg);
+    background: linear-gradient(135deg, var(--c-rose-deco), var(--c-gold));
+  }
+
+  .sg-glas {
+    max-width: 360px;
+    padding: var(--sp-5);
+    border-radius: var(--r-lg);
+  }
+
+  .sg-producten {
+    display: grid;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-7);
+  }
+
+  @media (min-width: 1024px) {
+    .sg-producten {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-5);
+    }
+  }
+
+  .sg-product {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: var(--sp-4);
+    align-items: start;
+    padding: var(--sp-4);
+    background: var(--c-surface);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+  }
+
+  @media (min-width: 480px) {
+    .sg-product {
+      grid-template-columns: 128px 1fr;
+    }
+  }
+
+  .sg-product-foto {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--r-md);
+  }
+
+  .sg-product-tekst {
+    min-width: 0;
+  }
+
+  .sg-product-tekst h3 {
+    margin-bottom: var(--sp-2);
+  }
+
+  .sg-product-tekst p:last-child {
+    margin-bottom: 0;
+  }
+
+  .sg-instellingen {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--sp-1) var(--sp-5);
+    margin: 0;
+  }
+
+  .sg-instellingen dt {
+    font-weight: 500;
+    margin-top: var(--sp-3);
+  }
+
+  .sg-instellingen dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 768px) {
+    .sg-instellingen {
+      grid-template-columns: max-content 1fr;
+    }
+
+    .sg-instellingen dt {
+      margin-top: 0;
+    }
+  }
+
+  /* ---- Componenten (S08 en verder) ---- */
+  .sg-rij {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-6);
+  }
+
+  .sg-vlak {
+    padding: var(--sp-5);
+    margin-bottom: var(--sp-6);
+    border-radius: var(--r-lg);
+  }
+
+  .sg-vlak .sg-rij {
+    margin-bottom: 0;
+  }
+
+  .sg-vlak--powder {
+    background: var(--c-powder);
+  }
+
+  .sg-vlak--groen {
+    background: var(--c-green);
+    color: var(--c-on-dark);
+  }
+
+  .sg-titels {
+    display: grid;
+    gap: var(--sp-7);
+  }
+
+  @media (min-width: 1024px) {
+    .sg-titels {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .sg-ornamenten {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-6);
+    padding-block: var(--sp-6);
+  }
+
+  .sg-component__kop {
+    padding-top: var(--sp-8);
+  }
+
+  .sg-component__kop--met-ruimte {
+    padding-bottom: var(--sp-6);
+  }
+
+  .sg-formulier {
+    margin-block: var(--sp-6);
+  }
+
+  .sg-formulier__kop {
+    margin-top: var(--sp-7);
+  }
+
+  .sg-tussen {
+    margin-top: var(--sp-4);
+  }
+
+  .sg-component__kop h2 {
+    margin-bottom: 0;
+  }
+
+  .sg-glas p:last-child {
+    margin-bottom: 0;
+  }
+</style>

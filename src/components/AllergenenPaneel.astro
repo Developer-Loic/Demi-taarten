@@ -1,0 +1,594 @@
+---
+/**
+ * Allergenenpaneel (design.md §6.6, S10): modale <dialog> per product.
+ * Desktop (≥768px) zijpaneel rechts van 420px breed, mobiel bottom sheet
+ * (max. 85% schermhoogte). Geopend door een knop met data-allergenen-knop
+ * en aria-controls = id van dit paneel (zie ProductCard).
+ * Sluiten: Esc (native), ×, of klik op de overlay; de knop krijgt dan
+ * opnieuw focus en aria-expanded="false".
+ */
+import type { CollectionEntry } from 'astro:content';
+import { ALLERGENEN } from '../data/allergenen';
+import AllergeenIcoon from './AllergeenIcoon.astro';
+import Icoon from './Icoon.astro';
+import StrikScheider from './StrikScheider.astro';
+
+interface Props {
+  product: CollectionEntry<'producten'>['data'];
+  id: string;
+}
+
+const { product: p, id } = Astro.props;
+const titelId = `${id}-titel`;
+
+// Vaste EU-volgorde (§6.6); samen altijd exact 14 items.
+const bevat = ALLERGENEN.filter((a) => (p.allergenen as string[]).includes(a.sleutel));
+const bevatNiet = ALLERGENEN.filter((a) => !(p.allergenen as string[]).includes(a.sleutel));
+const sporen = ALLERGENEN.filter((a) => (p.sporen as string[]).includes(a.sleutel));
+
+const hoofdletter = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+---
+
+<dialog class="allergenenpaneel" id={id} aria-labelledby={titelId} data-allergenen-paneel>
+  <div class="allergenenpaneel__binnen">
+    <!-- Greep en kop blijven bovenaan staan tijdens het scrollen; vegen naar beneden sluit (S39) -->
+    <div class="allergenenpaneel__top" data-paneel-veeg>
+      <span class="allergenenpaneel__greep" aria-hidden="true"></span>
+
+      <div class="allergenenpaneel__kop">
+        <h2 class="allergenenpaneel__titel" id={titelId} tabindex="-1" data-paneel-titel>{p.naam}</h2>
+        <button type="button" class="icoonknop allergenenpaneel__sluiten" aria-label="Sluiten" data-paneel-sluiten>
+          <Icoon naam="sluiten" />
+        </button>
+      </div>
+    </div>
+
+    <StrikScheider class="allergenenpaneel__strik" reveal={false} />
+
+    <h3 class="label allergenenpaneel__kopje">Ingrediënten</h3>
+    <p class="allergenenpaneel__ingredienten" data-ingredienten>
+      {
+        p.ingredienten.map((ing, i) => {
+          const naam = i === 0 ? hoofdletter(ing.naam) : ing.naam;
+          const scheiding = i < p.ingredienten.length - 1 ? ', ' : '.';
+          return (
+            <>
+              {ing.allergeen ? <strong>{naam}</strong> : naam}
+              {scheiding}
+            </>
+          );
+        })
+      }
+    </p>
+
+    <h3 class="label allergenenpaneel__kopje" id={`${id}-bevat`}>Bevat</h3>
+    {
+      bevat.length > 0 ? (
+        <ul class="allergenen-raster" role="list" aria-labelledby={`${id}-bevat`} data-bevat>
+          {bevat.map((a, i) => (
+            <li class="allergeen allergeen--bevat" data-allergeen={a.sleutel} style={`--i: ${i}`}>
+              <span class="allergeen__cirkel">
+                <AllergeenIcoon sleutel={a.sleutel} />
+              </span>
+              <span class="allergeen__naam">{a.naam}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="small" data-bevat-geen>
+          Geen van de 14 allergenen.
+        </p>
+      )
+    }
+
+    <h3 class="label allergenenpaneel__kopje" id={`${id}-bevat-niet`}>Bevat niet</h3>
+    <ul class="allergenen-raster" role="list" aria-labelledby={`${id}-bevat-niet`} data-bevat-niet>
+      {
+        bevatNiet.map((a, i) => (
+          <li class="allergeen allergeen--niet" data-allergeen={a.sleutel} style={`--i: ${bevat.length + i}`}>
+            <span class="allergeen__cirkel">
+              <AllergeenIcoon sleutel={a.sleutel} />
+            </span>
+            <span class="allergeen__naam">{a.naam}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="allergenenpaneel__sporen" data-sporen>
+      <Icoon naam="info" grootte={18} />
+      <p>
+        {
+          sporen.length > 0 && (
+            <>
+              Kan sporen bevatten van: {sporen.map((a) => a.naam.toLowerCase()).join(', ')}.{' '}
+            </>
+          )
+        }
+        Alles wordt gemaakt in een keuken waar ook noten en gluten gebruikt worden. Vraag gerust bij twijfel.
+      </p>
+    </div>
+
+    <p class="allergenenpaneel__vraag">
+      <a class="tekstlink" href="/contact?onderwerp=allergieen">Stel een vraag</a>
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import { bewegingBeperkt, opElkePagina } from '../scripts/pagina';
+
+  /** Afstand (px) die je naar beneden moet vegen om het paneel te sluiten. */
+  const VEEG_DREMPEL = 80;
+  const SLUIT_MS = 300;
+
+  const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
+  // Browsers zonder @starting-style krijgen de beginstaat via een klasse.
+  const startStijl = CSS.supports('transition-behavior', 'allow-discrete');
+
+  function openPaneel(paneel: HTMLDialogElement, knop: HTMLElement) {
+    if (paneel.open) return;
+    openers.set(paneel, knop);
+    paneel.classList.remove('is-sluiten');
+    paneel.style.removeProperty('transform');
+    if (!startStijl) paneel.classList.add('is-start');
+    paneel.showModal();
+    if (!startStijl) {
+      void paneel.offsetWidth;
+      requestAnimationFrame(() => paneel.classList.remove('is-start'));
+    }
+    knop.setAttribute('aria-expanded', 'true');
+    paneel.querySelector<HTMLElement>('[data-paneel-titel]')?.focus();
+  }
+
+  /** Sluit met de schuifanimatie; pas daarna dialog.close() (S39). */
+  function sluitPaneel(paneel: HTMLDialogElement) {
+    if (!paneel.open || paneel.classList.contains('is-sluiten')) return;
+    const knop = openers.get(paneel);
+    knop?.setAttribute('aria-expanded', 'false');
+    paneel.classList.remove('is-slepen');
+    paneel.style.removeProperty('transform');
+    paneel.classList.add('is-sluiten');
+
+    let klaar = false;
+    const sluit = () => {
+      if (klaar) return;
+      klaar = true;
+      paneel.removeEventListener('transitionend', bijEinde);
+      if (paneel.classList.contains('is-sluiten')) paneel.close();
+      paneel.classList.remove('is-sluiten');
+    };
+    const bijEinde = (e: TransitionEvent) => {
+      if (e.target === paneel && (e.propertyName === 'transform' || e.propertyName === 'opacity')) sluit();
+    };
+    paneel.addEventListener('transitionend', bijEinde);
+    window.setTimeout(sluit, (bewegingBeperkt() ? 150 : SLUIT_MS) + 80);
+  }
+
+  /** Bottom sheet (mobiel): naar beneden vegen over de greep of de kop sluit het paneel. */
+  function koppelVegen(paneel: HTMLDialogElement) {
+    const zone = paneel.querySelector<HTMLElement>('[data-paneel-veeg]');
+    if (!zone) return;
+    const mobiel = window.matchMedia('(max-width: 767.98px)');
+    let start: { y: number; id: number } | null = null;
+    let afstand = 0;
+
+    zone.addEventListener('pointerdown', (e) => {
+      if (!mobiel.matches || !paneel.open || e.button !== 0) return;
+      if ((e.target as Element).closest('button')) return;
+      start = { y: e.clientY, id: e.pointerId };
+      afstand = 0;
+      zone.setPointerCapture?.(e.pointerId);
+    });
+
+    zone.addEventListener('pointermove', (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      afstand = Math.max(0, e.clientY - start.y);
+      if (afstand > 0) {
+        paneel.classList.add('is-slepen');
+        paneel.style.transform = `translateY(${afstand}px)`;
+      }
+    });
+
+    const loslaten = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      start = null;
+      if (afstand > VEEG_DREMPEL) {
+        sluitPaneel(paneel);
+      } else {
+        // Terugveren naar boven.
+        paneel.classList.remove('is-slepen');
+        paneel.style.removeProperty('transform');
+      }
+      afstand = 0;
+    };
+    zone.addEventListener('pointerup', loslaten);
+    zone.addEventListener('pointercancel', loslaten);
+  }
+
+  opElkePagina((signal) => {
+    // Eén luisteraar voor alle allergenen-knoppen (ook kaarten die later bijkomen).
+    document.addEventListener(
+      'click',
+      (event) => {
+        const knop = (event.target as Element | null)?.closest<HTMLElement>('[data-allergenen-knop]');
+        if (!knop) return;
+        const doel = knop.getAttribute('aria-controls');
+        const paneel = doel ? document.getElementById(doel) : null;
+        if (paneel instanceof HTMLDialogElement) openPaneel(paneel, knop);
+      },
+      { signal },
+    );
+
+    document.querySelectorAll<HTMLDialogElement>('dialog[data-allergenen-paneel]').forEach((paneel) => {
+      paneel.querySelector('[data-paneel-sluiten]')?.addEventListener('click', () => sluitPaneel(paneel));
+
+      // Klik op de overlay (::backdrop) = klik op de dialog, buiten zijn kader.
+      paneel.addEventListener('click', (event) => {
+        if (event.target !== paneel) return;
+        const r = paneel.getBoundingClientRect();
+        const buiten =
+          event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+        if (buiten) sluitPaneel(paneel);
+      });
+
+      // Esc: eerst de sluitanimatie.
+      paneel.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        sluitPaneel(paneel);
+      });
+
+      // Alle manieren van sluiten komen hier samen.
+      paneel.addEventListener('close', () => {
+        paneel.classList.remove('is-sluiten', 'is-slepen');
+        paneel.style.removeProperty('transform');
+        const knop = openers.get(paneel);
+        if (!knop) return;
+        knop.setAttribute('aria-expanded', 'false');
+        knop.focus();
+      });
+
+      koppelVegen(paneel);
+    });
+  });
+</script>
+
+<style>
+  /* ---- Mobiel: bottom sheet ------------------------------------------------ */
+  .allergenenpaneel {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 85vh;
+    max-height: 85dvh;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-bottom: 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    background: var(--c-surface);
+    color: var(--c-text);
+    box-shadow: var(--sh-3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Glas-effect (§4) met fallback = effen surface */
+  @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    .allergenenpaneel {
+      background: rgba(255, 251, 249, 0.72);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+  }
+
+  /* Overlay in chocolade, 30% */
+  .allergenenpaneel::backdrop {
+    background: rgba(59, 42, 37, 0.3);
+  }
+
+  .allergenenpaneel__binnen {
+    --paneel-pad-top: var(--sp-3);
+    --paneel-pad-x: var(--sp-5);
+    padding: var(--paneel-pad-top) var(--paneel-pad-x) var(--sp-6);
+  }
+
+  /* Greep + kop plakken bovenaan het scrollende paneel (S39) */
+  .allergenenpaneel__top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: calc(-1 * var(--paneel-pad-top)) calc(-1 * var(--paneel-pad-x)) 0;
+    padding: var(--paneel-pad-top) var(--paneel-pad-x) var(--sp-2);
+    background: rgba(255, 251, 249, 0.96);
+    /* Verticaal vegen is voor het sluiten, niet voor scrollen */
+    touch-action: none;
+  }
+
+  .allergenenpaneel__greep {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto var(--sp-3);
+    border-radius: var(--r-pill);
+    background: var(--c-nude);
+  }
+
+  /* ---- Openen en sluiten (S39, design.md §8.7) ----------------------------
+     Mobiel van onder, desktop van rechts. @starting-style + allow-discrete
+     waar ondersteund; anders zet het script .is-start. Sluiten: .is-sluiten,
+     en pas na de animatie dialog.close(). */
+  .allergenenpaneel {
+    --paneel-weg: translateY(100%);
+    transform: var(--paneel-weg);
+    transition:
+      transform var(--dur-sm) var(--ease-in),
+      overlay 300ms var(--ease-in) allow-discrete,
+      display 300ms var(--ease-in) allow-discrete;
+    transition-duration: 300ms;
+  }
+
+  .allergenenpaneel[open] {
+    transform: none;
+    transition-duration: 450ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  @starting-style {
+    .allergenenpaneel[open] {
+      transform: var(--paneel-weg);
+    }
+  }
+
+  .allergenenpaneel[open].is-start,
+  .allergenenpaneel[open].is-sluiten {
+    transform: var(--paneel-weg);
+    transition-duration: 300ms;
+    transition-timing-function: var(--ease-in);
+  }
+
+  .allergenenpaneel[open].is-slepen {
+    transition: none;
+  }
+
+  /* Overlay: fade 0 → 30% (300ms) */
+  .allergenenpaneel::backdrop {
+    transition:
+      background-color 300ms var(--ease-out),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+
+  @starting-style {
+    .allergenenpaneel[open]::backdrop {
+      background-color: rgba(59, 42, 37, 0);
+    }
+  }
+
+  .allergenenpaneel.is-start::backdrop,
+  .allergenenpaneel.is-sluiten::backdrop {
+    background-color: rgba(59, 42, 37, 0);
+  }
+
+  /* Inhoud: titel en strikje (+100ms), daarna de iconen één voor één (40ms) */
+  @keyframes paneel-inhoud-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes allergeen-in {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+
+  .allergenenpaneel[open] .allergenenpaneel__titel,
+  .allergenenpaneel[open] :global(.allergenenpaneel__strik) {
+    animation: paneel-inhoud-in 300ms var(--ease-out) 100ms both;
+  }
+
+  .allergenenpaneel[open] .allergeen {
+    animation: allergeen-in 250ms var(--ease-spring) both;
+    animation-delay: calc(250ms + var(--i, 0) * 40ms);
+  }
+
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  :global(html.minder-beweging) .allergenenpaneel,
+  :global(html.minder-beweging) .allergenenpaneel[open],
+  :global(html.minder-beweging) .allergenenpaneel[open].is-start,
+  :global(html.minder-beweging) .allergenenpaneel[open].is-sluiten {
+    transform: none;
+    transition:
+      opacity var(--dur-reduced) linear,
+      overlay var(--dur-reduced) allow-discrete,
+      display var(--dur-reduced) allow-discrete;
+    /* bewust gekozen korte fade: wint van het vangnet (beweging.css) */
+    transition-duration: var(--dur-reduced) !important;
+  }
+
+  @starting-style {
+    :global(html.minder-beweging) .allergenenpaneel[open] {
+      transform: none;
+      opacity: 0;
+    }
+  }
+
+  :global(html.minder-beweging) .allergenenpaneel[open].is-start,
+  :global(html.minder-beweging) .allergenenpaneel[open].is-sluiten {
+    opacity: 0;
+  }
+
+  :global(html.minder-beweging) .allergenenpaneel::backdrop {
+    transition: none;
+  }
+
+  :global(html.minder-beweging) .allergenenpaneel[open] .allergenenpaneel__titel,
+  :global(html.minder-beweging) .allergenenpaneel[open] :global(.allergenenpaneel__strik),
+  :global(html.minder-beweging) .allergenenpaneel[open] .allergeen {
+    animation: none;
+  }
+
+  .allergenenpaneel__kop {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-3);
+  }
+
+  .allergenenpaneel__titel {
+    margin: 0;
+    padding-top: 6px;
+    font-size: 1.625rem; /* 26px – §6.6 */
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .allergenenpaneel__titel:focus {
+    outline: none;
+  }
+
+  .allergenenpaneel__sluiten {
+    margin-right: -10px;
+  }
+
+  .allergenenpaneel :global(.allergenenpaneel__strik) {
+    justify-content: flex-start;
+    margin-block: var(--sp-3) var(--sp-5);
+  }
+
+  .allergenenpaneel__kopje {
+    margin: var(--sp-5) 0 var(--sp-3);
+    font-family: var(--ff-body);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--c-text);
+  }
+
+  .allergenenpaneel__ingredienten {
+    margin: 0;
+    font-size: 0.9375rem; /* 15px */
+  }
+
+  .allergenenpaneel__ingredienten strong {
+    font-weight: 600;
+  }
+
+  /* ---- Raster met allergenen: 3 kolommen mobiel, 4 desktop ---------------- */
+  .allergenen-raster {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-4) var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .allergeen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    text-align: center;
+  }
+
+  .allergeen__cirkel {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--c-accent);
+    border-radius: 50%;
+    background: var(--c-powder);
+    color: var(--c-accent);
+  }
+
+  .allergeen__cirkel :global(.allergeen-icoon) {
+    width: 28px;
+    height: 28px;
+  }
+
+  .allergeen__naam {
+    font-size: 0.75rem; /* 12px */
+    line-height: 1.3;
+    color: var(--c-text);
+  }
+
+  /* Bevat niet: gedempt. Icoon in nude op 50%; de naam blijft cacao (leesbaar). */
+  .allergeen--niet .allergeen__cirkel {
+    border-color: var(--c-nude);
+    background: transparent;
+    color: var(--c-text-muted);
+    opacity: 0.5;
+  }
+
+  .allergeen--niet .allergeen__naam {
+    color: var(--c-text-muted);
+  }
+
+  .allergenenpaneel__sporen {
+    display: flex;
+    gap: var(--sp-2);
+    margin-top: var(--sp-6);
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .allergenenpaneel__sporen :global(.icoon) {
+    flex: none;
+    margin-top: 3px;
+  }
+
+  .allergenenpaneel__sporen p {
+    margin: 0;
+  }
+
+  .allergenenpaneel__vraag {
+    margin: var(--sp-4) 0 0;
+    text-align: center;
+  }
+
+  .allergenenpaneel__vraag a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* ---- Tablet en desktop: zijpaneel rechts --------------------------------- */
+  @media (min-width: 768px) {
+    .allergenenpaneel {
+      inset: 0 0 0 auto;
+      width: 420px;
+      height: 100%;
+      max-height: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+      border-right: 0;
+      border-radius: var(--r-lg) 0 0 var(--r-lg);
+    }
+
+    .allergenenpaneel {
+      --paneel-weg: translateX(100%);
+    }
+
+    .allergenenpaneel__binnen {
+      --paneel-pad-top: var(--sp-6);
+      --paneel-pad-x: var(--sp-6);
+      padding: var(--sp-6);
+    }
+
+    .allergenenpaneel__top {
+      padding-bottom: var(--sp-3);
+    }
+
+    .allergenenpaneel__greep {
+      display: none;
+    }
+
+    .allergenen-raster {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

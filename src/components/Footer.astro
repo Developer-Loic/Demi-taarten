@@ -1,0 +1,289 @@
+---
+/**
+ * Footer (design.md §6.11): poederroze bovendeel met logo, slagzin en drie
+ * kolommen; groene onderbalk met copyright en juridische links.
+ * Het jaartal wordt bij het bouwen bepaald.
+ * S42: in de groene onderbalk staat de schakelaar "Beweging beperken".
+ */
+import { site } from '../config/site';
+import { footerInfo, footerJuridisch, footerNavigatie } from '../config/navigatie';
+import Logo from './Logo.astro';
+import Icoon from './Icoon.astro';
+
+const jaar = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__boven">
+    <div class="site-footer__raster container">
+      <div class="site-footer__merk">
+        <Logo variant="footer" href="/" />
+        <p class="site-footer__slagzin">“{site.slagzin}”</p>
+      </div>
+
+      <nav class="site-footer__kolom" aria-labelledby="footer-navigatie">
+        <h2 class="site-footer__titel label" id="footer-navigatie">Navigatie</h2>
+        <ul role="list">
+          {footerNavigatie.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav class="site-footer__kolom" aria-labelledby="footer-info">
+        <h2 class="site-footer__titel label" id="footer-info">Info</h2>
+        <ul role="list">
+          {footerInfo.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="site-footer__kolom">
+        <h2 class="site-footer__titel label" id="footer-volg">Volg mij</h2>
+        <ul role="list" aria-labelledby="footer-volg">
+          <li>
+            <a class="site-footer__instagram" href={site.instagram.url} target="_blank" rel="noopener">
+              <Icoon naam="instagram" grootte={20} />
+              <span>Instagram</span>
+              <span class="visually-hidden">(opent in een nieuw tabblad)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="site-footer__onder">
+    <div class="site-footer__balk container">
+      <p class="site-footer__copy">© {jaar} {site.naam}</p>
+      <div class="site-footer__rechts">
+        <ul class="site-footer__juridisch" role="list">
+          {footerJuridisch.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+        <!-- S42: schakelaar "Beweging beperken" (zet .minder-beweging op <html>, zie src/scripts/beweging.ts) -->
+        <button
+          type="button"
+          class="beweging-schakelaar"
+          role="switch"
+          aria-checked="false"
+          data-beweging-schakelaar
+        >
+          <span class="beweging-schakelaar__baan" aria-hidden="true">
+            <span class="beweging-schakelaar__bol"></span>
+          </span>
+          <span class="beweging-schakelaar__tekst">Beweging beperken</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer__boven {
+    padding-block: var(--sp-8);
+    background: var(--c-powder);
+  }
+
+  .site-footer__raster {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--sp-6);
+    text-align: center;
+  }
+
+  .site-footer__merk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .site-footer__slagzin {
+    margin: var(--sp-3) 0 0;
+    font-family: var(--ff-heading);
+    font-size: 1.125rem;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--c-text);
+  }
+
+  /* Kolomtitels in label-stijl; chocolade op poederroze (contrast §2) */
+  .site-footer__titel {
+    margin: 0 0 var(--sp-3);
+    font-family: var(--ff-body);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--c-text);
+  }
+
+  .site-footer__kolom ul,
+  .site-footer__juridisch {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__kolom a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 44px;
+    color: var(--c-text-muted);
+    text-decoration: none;
+    transition: color var(--dur-sm) var(--ease-out);
+  }
+
+  .site-footer__kolom a:hover {
+    color: var(--c-accent);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__boven {
+      padding-block: var(--sp-9);
+    }
+
+    .site-footer__raster {
+      grid-template-columns: 1.3fr 1fr 1fr 1fr;
+      gap: var(--sp-6);
+      text-align: left;
+    }
+
+    .site-footer__merk {
+      align-items: flex-start;
+    }
+
+    .site-footer__kolom li a {
+      min-height: 36px;
+    }
+  }
+
+  /* ---- Groene onderbalk -------------------------------------------------- */
+  .site-footer__onder {
+    background: var(--c-green);
+    color: var(--c-on-dark);
+  }
+
+  .site-footer__balk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    padding-block: var(--sp-3);
+    font-size: var(--fs-small);
+    text-align: center;
+  }
+
+  .site-footer__copy {
+    margin: 0;
+  }
+
+  .site-footer__juridisch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--sp-5);
+  }
+
+  .site-footer__juridisch a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px; /* S43: klikvlak minstens 44×44px */
+    min-height: 44px;
+    color: var(--c-on-dark);
+  }
+
+  .site-footer__juridisch a:hover {
+    color: var(--c-rose-deco);
+  }
+
+  .site-footer__juridisch a:focus-visible {
+    outline-color: var(--c-rose-deco);
+  }
+
+  .site-footer__rechts {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0 var(--sp-5);
+  }
+
+  /* ---- S42: schakelaar "Beweging beperken" -------------------------------
+     De weergave volgt meteen de klasse op <html> (gezet in de <head>), zodat
+     er bij het laden niets verspringt; aria-checked wordt door het script
+     bijgewerkt. Zonder JavaScript werkt de schakelaar niet en is hij verborgen. */
+  .beweging-schakelaar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 44px;
+    padding: 0 var(--sp-2);
+    margin: 0;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--c-on-dark);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
+  }
+
+  .beweging-schakelaar:hover .beweging-schakelaar__tekst {
+    color: var(--c-rose-deco);
+  }
+
+  .beweging-schakelaar:focus-visible {
+    outline: 2px solid var(--c-rose-deco);
+    outline-offset: 2px;
+  }
+
+  :global(html:not(.js)) .beweging-schakelaar {
+    display: none;
+  }
+
+  .beweging-schakelaar__baan {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 24px;
+    border: 1.5px solid var(--c-on-dark);
+    border-radius: var(--r-pill);
+    transition: background-color var(--dur-sm) var(--ease-out), border-color var(--dur-sm) var(--ease-out);
+  }
+
+  .beweging-schakelaar__bol {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--c-on-dark);
+    transition: transform var(--dur-sm) var(--ease-out), background-color var(--dur-sm) var(--ease-out);
+  }
+
+  :global(html.minder-beweging) .beweging-schakelaar__baan {
+    border-color: var(--c-rose-deco);
+    background: var(--c-rose-deco);
+  }
+
+  :global(html.minder-beweging) .beweging-schakelaar__bol {
+    background: var(--c-green);
+    transform: translateX(16px);
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__balk {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+
+    .site-footer__rechts {
+      flex-direction: row;
+    }
+  }
+</style>

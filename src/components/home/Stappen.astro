@@ -1,0 +1,88 @@
+---
+/**
+ * "Hoe werkt bestellen?" op Home (design.md §7.1 en §6.5 Glas-infokaart, S16):
+ * 3 glas-kaarten Kies · Bestel · Geniet. De termijn komt uit de site-instellingen.
+ * Desktop (≥768px): 3 kolommen; mobiel onder elkaar.
+ */
+import { site } from '../../config/site';
+import SectieTitel from '../SectieTitel.astro';
+
+const n = site.minBestelTermijnDagen;
+const termijn = `${n} ${n === 1 ? 'dag' : 'dagen'}`;
+
+const stappen = [
+  { nr: 1, titel: 'Kies', tekst: 'Kies je favoriete dessert in het aanbod, of vertel me wat je in gedachten hebt.' },
+  {
+    nr: 2,
+    titel: 'Bestel',
+    tekst: `Bestel minstens ${termijn} op voorhand via het bestelformulier. Ik bevestig je bestelling persoonlijk.`,
+  },
+  { nr: 3, titel: 'Geniet', tekst: 'Haal je bestelling af of laat ze leveren, en geniet samen van iets zoets.' },
+];
+---
+
+<section class="stappen" aria-labelledby="stappen-titel" data-stappen>
+  <div class="container">
+    <SectieTitel eyebrow="Zo eenvoudig" titel="Hoe werkt *bestellen*?" id="stappen-titel" />
+    <ol class="stappen__lijst" role="list" data-reveal-stagger>
+      {
+        stappen.map((s) => (
+          <li class="glass stappen__kaart" data-stap>
+            <h3 class="stappen__titel">
+              {s.nr} · {s.titel}
+            </h3>
+            <p class="stappen__tekst">{s.tekst}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .stappen {
+    padding-block: var(--sp-8);
+  }
+
+  .stappen__lijst {
+    display: grid;
+    gap: var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stappen__kaart {
+    padding: var(--sp-5);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+  }
+
+  .stappen__titel {
+    margin: 0 0 var(--sp-2);
+    font-size: 1.5rem; /* 24px – §6.5 */
+    font-weight: 600;
+  }
+
+  .stappen__tekst {
+    margin: 0;
+    color: var(--c-text-muted);
+  }
+
+  @media (min-width: 768px) {
+    .stappen__lijst {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-5);
+    }
+
+    .stappen__kaart {
+      padding: var(--sp-6);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .stappen {
+      padding-block: var(--sp-9);
+    }
+  }
+</style>

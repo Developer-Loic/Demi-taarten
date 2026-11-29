@@ -1,0 +1,24 @@
+# Afhankelijkheden
+node_modules/
+
+# Build-output
+dist/
+.astro/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Omgeving
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+
+# Systeem
+.DS_Store
+Thumbs.db

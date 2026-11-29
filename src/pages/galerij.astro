@@ -1,0 +1,217 @@
+---
+/**
+ * Galerij (design.md §7.3, S19/S20): paginakop, filterchips per gelegenheid,
+ * masonry-raster met foto's uit de collectie `galerij`, Instagram-sectie.
+ * Elke foto is een link naar de grote versie (werkt zonder JavaScript);
+ * met JavaScript opent de lightbox (S20).
+ */
+import { getCollection } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Paginakop from '../components/Paginakop.astro';
+import Filterbalk from '../components/Filterbalk.astro';
+import InstagramSection from '../components/InstagramSection.astro';
+import StrikScheider from '../components/StrikScheider.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { GELEGENHEDEN, GELEGENHEID_NAMEN } from '../data/galerij-schema';
+
+// Gelegenheden om de beurt afwisselen, zodat "Alles" een gemengd raster toont.
+const alle = (await getCollection('galerij')).sort((a, b) => a.id.localeCompare(b.id));
+const perGelegenheid = GELEGENHEDEN.map((g) => alle.filter((f) => f.data.gelegenheid === g));
+const fotos = [];
+for (let i = 0; perGelegenheid.some((l) => l[i]); i++) {
+  for (const lijst of perGelegenheid) if (lijst[i]) fotos.push(lijst[i].data);
+}
+
+// Grote versie voor de lightbox (S20): 1600px breed, WebP.
+const groot = await Promise.all(fotos.map((f) => getImage({ src: f.afbeelding, width: 1600, format: 'webp' })));
+
+const keuzes = [{ waarde: 'alles', label: 'Alles' }, ...GELEGENHEDEN.map((g) => ({ waarde: g, label: GELEGENHEID_NAMEN[g] }))];
+---
+
+<BaseLayout title="Galerij – Demi-taarten" description="Bekijk een greep uit eerdere creaties van Demi-taarten: taarten en desserts voor verjaardagen, huwelijken, doopfeesten, babyshowers en andere feesten.">
+  <Paginakop eyebrow="Galerij" titel="Een *greep* uit mijn werk" strik={false} />
+
+  <section class="galerij" aria-labelledby="galerij-titel" data-galerij>
+    <h2 class="visually-hidden" id="galerij-titel">Foto's</h2>
+    <Filterbalk groepLabel="Gelegenheid" keuzes={keuzes} class="galerij__filters" />
+
+    <div class="container">
+      <ul class="galerij__raster" role="list" data-galerij-raster>
+        {
+          fotos.map((f, i) => (
+            <li class="galerij__item" data-galerij-item data-gelegenheid={f.gelegenheid} data-reveal="fade">
+              <a
+                class="galerij__tegel"
+                href={groot[i].src}
+                data-astro-reload
+                aria-label={f.bijschrift}
+                data-galerij-tegel
+                data-bijschrift={f.bijschrift}
+                data-groot-breedte={groot[i].attributes.width}
+                data-groot-hoogte={groot[i].attributes.height}
+              >
+                <Image
+                  src={f.afbeelding}
+                  alt={f.alt}
+                  widths={[400, 600, 800]}
+                  sizes="(min-width: 1024px) 380px, (min-width: 768px) 33vw, 50vw"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="galerij__laag" aria-hidden="true">
+                  <span class="galerij__bijschrift">{f.bijschrift}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Lightbox />
+  <StrikScheider class="galerij__strik" />
+  <InstagramSection />
+</BaseLayout>
+
+<script>
+  import { opElkePagina } from '../scripts/pagina';
+  import { filterMetOvergang, koppelPill } from '../scripts/filter-animatie';
+
+  // Ook na een paginaovergang (S33): opnieuw opstarten op de nieuwe pagina.
+  opElkePagina((signal) => {
+    // Filteren per gelegenheid (S19). Zonder JavaScript is alles zichtbaar.
+    const balk = document.querySelector<HTMLElement>('[data-galerij] [data-filterbalk]');
+    const items = [...document.querySelectorAll<HTMLElement>('[data-galerij-item]')];
+    if (balk && items.length) {
+      const knoppen = [...balk.querySelectorAll<HTMLButtonElement>('[data-filter-keuze]')];
+      const aantal = balk.querySelector<HTMLElement>('[data-filter-aantal]')!;
+      let keuze = 'alles';
+
+      const pasToe = () => {
+        let n = 0;
+        for (const item of items) {
+          const past = keuze === 'alles' || item.dataset.gelegenheid === keuze;
+          item.hidden = !past;
+          if (past) n++;
+        }
+        knoppen.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.filterKeuze === keuze)));
+        aantal.textContent = `${n} ${n === 1 ? 'foto' : "foto's"}`;
+      };
+
+      // S38: foto's schuiven vloeiend naar hun nieuwe plek; de pill volgt de gekozen chip.
+      const pill = koppelPill(knoppen[0].parentElement!, signal);
+      knoppen.forEach((k) =>
+        k.addEventListener('click', () => {
+          const van = knoppen.find((x) => x.dataset.filterKeuze === keuze) ?? null;
+          keuze = k.dataset.filterKeuze!;
+          filterMetOvergang(items, pasToe);
+          pill.zet(van, k);
+        }),
+      );
+      balk.hidden = false;
+      pasToe();
+    }
+  });
+</script>
+
+<style>
+  .galerij {
+    padding-bottom: var(--sp-7);
+  }
+
+  .galerij :global(.galerij__filters) {
+    border-bottom: 0;
+    padding-top: var(--sp-5);
+  }
+
+  /* Masonry: CSS-kolommen (2 mobiel, 3 vanaf 768px); wisselende hoogtes */
+  .galerij__raster {
+    columns: 2;
+    column-gap: var(--sp-3);
+    margin: var(--sp-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .galerij__item {
+    break-inside: avoid;
+    margin-bottom: var(--sp-3);
+  }
+
+  .galerij__item[hidden] {
+    display: none;
+  }
+
+  .galerij__tegel {
+    position: relative;
+    display: block;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--c-powder);
+    color: var(--c-on-dark);
+    isolation: isolate;
+  }
+
+  .galerij__tegel img {
+    width: 100%;
+    height: auto;
+    transition: transform var(--dur-md) var(--ease-out);
+  }
+
+  /* Zachte overlay met het bijschrift (hover en toetsenbordfocus) */
+  .galerij__laag {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: var(--sp-4);
+    background: linear-gradient(to top, rgba(59, 42, 37, 0.55), rgba(158, 74, 90, 0.12) 60%, rgba(158, 74, 90, 0));
+    opacity: 0;
+    transition: opacity var(--dur-md) var(--ease-out);
+  }
+
+  .galerij__bijschrift {
+    font-family: var(--ff-heading);
+    font-size: 1.125rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  @media (hover: hover) {
+    .galerij__tegel:hover img {
+      transform: scale(1.05);
+    }
+
+    .galerij__tegel:hover .galerij__laag {
+      opacity: 1;
+    }
+  }
+
+  .galerij__tegel:focus-visible .galerij__laag {
+    opacity: 1;
+  }
+
+  :global(.galerij__strik) {
+    margin-top: var(--sp-4);
+  }
+
+  @media (min-width: 768px) {
+    .galerij__raster {
+      columns: 3;
+      column-gap: var(--sp-4);
+    }
+
+    .galerij__item {
+      margin-bottom: var(--sp-4);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .galerij {
+      padding-bottom: var(--sp-8);
+    }
+  }
+</style>

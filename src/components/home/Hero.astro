@@ -1,0 +1,279 @@
+---
+/**
+ * Home-hero (design.md §7.1, S14): eyebrow, display-titel met script-accent,
+ * karamel lijntje, korte tekst, twee knoppen en een grote sfeerfoto in
+ * boogvorm met de gegolfde badge. Desktop (≥1024px): tekst links, foto
+ * rechts (50/50). Mobiel: foto bovenaan (ca. 60vh), daarna tekst en knoppen
+ * onder elkaar op volle breedte.
+ */
+import { Image } from 'astro:assets';
+import heroFoto from '../../assets/home/hero-sfeerfoto.jpg'; // VOORBEELD – vervangen door een echte sfeerfoto
+import Icoon from '../Icoon.astro';
+import Knop from '../Knop.astro';
+import KaramelLijn from '../KaramelLijn.astro';
+import GegolfdeBadge from '../GegolfdeBadge.astro';
+---
+
+<section class="hero" aria-labelledby="hero-titel" data-hero data-hero-intro>
+  <div class="container hero__binnen">
+    <div class="hero__tekst">
+      <p class="eyebrow hero__eyebrow" data-hero-eyebrow>
+        Met liefde gebakken <Icoon naam="hartje" grootte={12} class="hero__hart" />
+      </p>
+      <h1 class="display hero__titel" id="hero-titel">
+        <span class="hero__regel hero__regel--1">Elk feest verdient</span> <br class="hero__breuk" /><span
+          class="hero__regel hero__regel--2">iets <span class="script hero__script">zoets</span></span>
+      </h1>
+      <KaramelLijn class="hero__lijn" reveal={false} />
+      <p class="hero__intro">
+        Cakes, brookies &amp; desserts op bestelling. Huisgemaakt, met verse ingrediënten.
+      </p>
+      <div class="hero__knoppen">
+        <Knop href="/aanbod" variant="primair" class="hero__knop">Bekijk aanbod</Knop>
+        <Knop href="/bestellen" variant="secundair" class="hero__knop">Bestel nu</Knop>
+      </div>
+    </div>
+
+    <div class="hero__media" data-parallax>
+      <div class="hero__boog">
+        <Image
+          src={heroFoto}
+          alt="Taart met twee lagen op een taartplateau, versierd met roze suikerrozen, frambozen en een strikje"
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 1024px) 560px, calc(100vw - 40px)"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="hero__foto"
+          data-hero-foto
+        />
+      </div>
+      <GegolfdeBadge id="hero-badge" class="hero__badge" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--sp-5) var(--sp-7);
+  }
+
+  .hero__binnen {
+    display: grid;
+    gap: var(--sp-6);
+    align-items: center;
+  }
+
+  /* Mobiel: foto eerst */
+  .hero__media {
+    position: relative;
+    order: -1;
+  }
+
+  .hero__boog {
+    height: 60vh;
+    height: 60svh;
+    min-height: 320px;
+    max-height: 640px;
+    border-radius: var(--r-arch);
+    overflow: hidden;
+    background: var(--c-powder);
+  }
+
+  .hero :global(.hero__foto) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 70%;
+  }
+
+  .hero :global(.hero__badge) {
+    position: absolute;
+    right: -4px;
+    bottom: 6%;
+    width: 104px;
+    height: 104px;
+    transform: rotate(-12deg);
+  }
+
+  .hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .hero__titel {
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .hero__breuk {
+    display: none;
+  }
+
+  .hero :global(.hero__lijn) {
+    margin-block: var(--sp-5);
+  }
+
+  .hero__intro {
+    max-width: 34ch;
+    margin: 0 0 var(--sp-6);
+    color: var(--c-text-muted);
+    font-size: var(--fs-lead);
+    font-family: var(--ff-heading);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* Mobiel: knoppen onder elkaar op volle breedte */
+  .hero__knoppen {
+    display: grid;
+    gap: var(--sp-3);
+  }
+
+  .hero__knoppen :global(.hero__knop) {
+    width: 100%;
+  }
+
+  @media (min-width: 480px) {
+    .hero__knoppen {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .hero__knoppen :global(.hero__knop) {
+      width: auto;
+    }
+  }
+
+  /* ---- S36: hero-intro (design.md §8.3) ------------------------------------
+     eyebrow (0ms) → titelregels (+120ms per regel, 700ms) → "zoets" schrijft
+     zich in (clip-path, 600ms) → knoppen (+100ms) → foto (reveal-arch, 900ms).
+     Alles is klaar na 1,4s. Enkel met JavaScript en zonder beperkte beweging;
+     de knoppen zijn meteen klikbaar (de animatie blokkeert niets). */
+  .hero__regel {
+    display: inline-block;
+  }
+
+  .hero__script {
+    display: inline-block;
+    /* ruimte voor de krullen van het script binnen de clip-path */
+    padding-inline: 0.08em;
+    margin-inline: -0.08em;
+  }
+
+  @keyframes hero-op {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  @keyframes hero-schrijf {
+    from {
+      clip-path: inset(-20% 100% -20% 0);
+    }
+    to {
+      clip-path: inset(-20% 0 -20% 0);
+    }
+  }
+
+  @keyframes hero-boog {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Enkel zonder beperkte beweging (S41/S42: .minder-beweging op <html>) */
+  :global(html.js:not(.minder-beweging)) .hero .hero__eyebrow {
+    animation: hero-op var(--dur-xl) var(--ease-out) 0ms both;
+  }
+
+  :global(html.js:not(.minder-beweging)) .hero .hero__regel--1 {
+    animation: hero-op var(--dur-xl) var(--ease-out) 120ms both;
+  }
+
+  :global(html.js:not(.minder-beweging)) .hero .hero__regel--2 {
+    animation: hero-op var(--dur-xl) var(--ease-out) 240ms both;
+  }
+
+  :global(html.js:not(.minder-beweging)) .hero .hero__script {
+    animation: hero-schrijf 600ms var(--ease-in-out) 500ms both;
+  }
+
+  :global(html.js:not(.minder-beweging)) .hero :global(.hero__lijn),
+  :global(html.js:not(.minder-beweging)) .hero .hero__intro {
+    animation: hero-op var(--dur-xl) var(--ease-out) 340ms both;
+  }
+
+  :global(html.js:not(.minder-beweging)) .hero .hero__knoppen {
+    animation: hero-op var(--dur-xl) var(--ease-out) 440ms both;
+  }
+
+  :global(html.js:not(.minder-beweging)) .hero .hero__boog {
+    animation: hero-boog 900ms var(--ease-in-out) 500ms both;
+  }
+
+  :global(html.js:not(.minder-beweging)) .hero :global(.hero__badge) {
+    animation: hero-fade var(--dur-lg) var(--ease-out) 900ms both;
+  }
+
+  /* De ronde badge draait traag rond (20s, lineair, oneindig) en pauzeert bij hover */
+  :global(html:not(.minder-beweging)) .hero :global(.badge__tekst) {
+    animation: hero-badge-draai 20s linear infinite;
+  }
+
+  :global(html:not(.minder-beweging)) .hero :global(.hero__badge:hover .badge__tekst) {
+    animation-play-state: paused;
+  }
+
+  @keyframes hero-badge-draai {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Desktop: tekst links, foto rechts (50/50) */
+  @media (min-width: 1024px) {
+    .hero {
+      padding-block: var(--sp-7) var(--sp-8);
+    }
+
+    .hero__binnen {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-8);
+    }
+
+    .hero__media {
+      order: 0;
+    }
+
+    .hero__boog {
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      aspect-ratio: 4 / 5;
+    }
+
+    .hero__breuk {
+      display: inline;
+    }
+
+    .hero :global(.hero__badge) {
+      right: -28px;
+      bottom: 8%;
+      width: 148px;
+      height: 148px;
+    }
+  }
+</style>

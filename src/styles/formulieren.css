@@ -1,0 +1,315 @@
+/* ==========================================================================
+   Formulierelementen – Demi-taarten (S13, design.md §6.8)
+   Globaal (niet scoped), omdat src/scripts/formulier.ts foutmeldingen
+   ook dynamisch toevoegt.
+   ========================================================================== */
+
+/* ---- Veld: label boven het veld ----------------------------------------- */
+.veld {
+  display: grid;
+  align-content: start; /* niet uitrekken naast een hoger veld (bv. met foutmelding) */
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-5);
+  min-width: 0;
+}
+
+.veld__label {
+  font-family: var(--ff-body);
+  font-size: 0.875rem; /* 14px */
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--c-text);
+}
+
+/* "*" bij verplichte velden; schermlezers horen "(verplicht)" */
+.veld__verplicht {
+  margin-left: 2px;
+  color: var(--c-accent);
+}
+
+.veld__invoer {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1.5px solid var(--c-nude-veld);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-family: var(--ff-body);
+  font-size: 1rem; /* 16px: geen zoom bij focus op iOS */
+  line-height: 1.4;
+  transition:
+    border-color var(--dur-xs) var(--ease-out),
+    box-shadow var(--dur-xs) var(--ease-out);
+}
+
+.veld__invoer::placeholder {
+  color: var(--c-text-muted);
+  opacity: 1;
+}
+
+textarea.veld__invoer {
+  height: auto;
+  min-height: 144px;
+  resize: vertical;
+}
+
+select.veld__invoer {
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%233B2A25' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+input[type='date'].veld__invoer {
+  appearance: none;
+  min-height: 48px;
+}
+
+/* Focus: framboos rand + zachte ring */
+.veld__invoer:focus,
+.veld__invoer:focus-visible {
+  outline: none;
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 4px rgba(158, 74, 90, 0.15);
+}
+
+/* Ongeldig (na versturen): kersrode rand */
+.veld__invoer[aria-invalid='true'] {
+  border-color: var(--c-error);
+}
+
+.veld__invoer[aria-invalid='true']:focus {
+  border-color: var(--c-error);
+  box-shadow: 0 0 0 4px rgba(163, 48, 47, 0.15);
+}
+
+.veld__hulp {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--c-text-muted);
+}
+
+/* Foutmelding onder het veld: kersrood, 14px, met icoon */
+.veld__fout {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--c-error);
+}
+
+.veld__fout .icoon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+/* ---- Vinkvak (checkbox) -------------------------------------------------- */
+.vinkvak {
+  margin: 0 0 var(--sp-5);
+}
+
+.vinkvak__rij {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.vinkvak__invoer {
+  flex: none;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 10px 0 0; /* midden van een klikvlak van 44px */
+  border: 1.5px solid var(--c-nude-veld);
+  border-radius: 6px;
+  background: var(--c-surface);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-xs) var(--ease-out),
+    border-color var(--dur-xs) var(--ease-out),
+    box-shadow var(--dur-xs) var(--ease-out);
+}
+
+.vinkvak__invoer:checked {
+  border-color: var(--c-accent);
+  background: var(--c-accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FBF4F1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+}
+
+.vinkvak__invoer:focus-visible {
+  outline: none;
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 4px rgba(158, 74, 90, 0.15);
+}
+
+.vinkvak__invoer[aria-invalid='true'] {
+  border-color: var(--c-error);
+}
+
+.vinkvak__label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+.vinkvak .veld__fout {
+  margin-top: var(--sp-1);
+  padding-left: calc(24px + var(--sp-3));
+}
+
+/* ---- Keuzekaartjes (radiogroep) ------------------------------------------ */
+.keuzegroep {
+  min-width: 0;
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  border: 0;
+}
+
+.keuzegroep > legend {
+  margin-bottom: var(--sp-2);
+  padding: 0;
+}
+
+.keuzegroep__opties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.keuzekaart {
+  position: relative;
+  flex: 1 1 140px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px var(--sp-3);
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--c-nude);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-xs) var(--ease-out),
+    border-color var(--dur-xs) var(--ease-out);
+}
+
+/* Echte radioknop, onzichtbaar maar over de hele kaart: klikken, Tab en
+   pijltjestoetsen werken zoals bij een gewone radiogroep. */
+.keuzekaart__radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.keuzekaart__vinkje {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--c-nude-veld);
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background-color var(--dur-xs) var(--ease-out),
+    border-color var(--dur-xs) var(--ease-out);
+}
+
+.keuzekaart__vinkje .icoon {
+  width: 16px;
+  height: 16px;
+}
+
+.keuzekaart__titel {
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.keuzekaart__tekst {
+  grid-column: 2;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--c-text-muted);
+}
+
+@media (hover: hover) {
+  .keuzekaart:hover {
+    border-color: var(--c-accent);
+  }
+}
+
+/* Gekozen: framboos rand, poederroze achtergrond en vinkje */
+.keuzekaart:has(.keuzekaart__radio:checked) {
+  border-color: var(--c-accent);
+  background: var(--c-powder);
+}
+
+.keuzekaart:has(.keuzekaart__radio:checked) .keuzekaart__vinkje {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-on-dark);
+}
+
+.keuzekaart:has(.keuzekaart__radio:focus-visible) {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+.keuzekaart:has(.keuzekaart__radio[aria-invalid='true']) {
+  border-color: var(--c-error);
+}
+
+/* ---- Succesmelding (glas-kaart, pistache) -------------------------------- */
+.succesmelding {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border-radius: var(--r-lg);
+  color: var(--c-success);
+}
+
+.succesmelding[hidden] {
+  display: none;
+}
+
+.succesmelding__strik {
+  flex: none;
+  color: var(--c-rose-deco);
+}
+
+.succesmelding__titel {
+  margin: 0 0 var(--sp-1);
+  font-family: var(--ff-heading);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--c-success);
+}
+
+.succesmelding__tekst > :last-child {
+  margin-bottom: 0;
+}

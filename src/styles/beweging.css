@@ -1,0 +1,318 @@
+/* ==========================================================================
+   Beweging & overgangen (design.md §8) – S33 t/m S40
+   Enkel transform, opacity (en spaarzaam clip-path) worden geanimeerd.
+   Beperkte beweging (S41/S42): de klasse .minder-beweging op <html> staat
+   aan bij prefers-reduced-motion: reduce of via de schakelaar in de footer
+   (src/scripts/beweging.ts). Alle regels voor beperkte beweging gebruiken
+   die klasse, nooit rechtstreeks de media query (anders kan de schakelaar
+   ze niet uitzetten). Alles is dan uit of beperkt tot een korte fade van
+   --dur-reduced (150ms).
+   ========================================================================== */
+
+/* ---- S41: globale vangnetregel (design.md §8.9) ---------------------------
+   Bewust gekozen korte fades (panelen, menu, toast, lightbox) zetten hun eigen
+   duur terug met `!important` en een specifiekere selector. */
+html.minder-beweging *,
+html.minder-beweging *::before,
+html.minder-beweging *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.minder-beweging {
+  scroll-behavior: auto !important;
+}
+
+/* Zonder JavaScript (geen klasse) geldt het vangnet rechtstreeks via de media query */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.js) *,
+  html:not(.js) *::before,
+  html:not(.js) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- S33: paginaovergangen (View Transitions via Astro's ClientRouter) ----
+   De namen gelden enkel tijdens een paginaovergang: Astro zet dan
+   data-astro-transition op <html>. Zo hebben ze geen invloed op andere
+   (same-document) overgangen zoals het filteren (S38). */
+html[data-astro-transition] .aankondiging {
+  view-transition-name: aankondiging;
+}
+
+html[data-astro-transition] .site-header {
+  view-transition-name: site-header;
+}
+
+html[data-astro-transition] .site-footer {
+  view-transition-name: site-footer;
+}
+
+html[data-astro-transition] main {
+  view-transition-name: inhoud;
+}
+
+/* S34: de paginatitel morpht licht tussen pagina's (voorbeeldkoppen, bv. in de stijlgids, niet) */
+html[data-astro-transition] main h1:not([data-geen-morph]) {
+  view-transition-name: paginatitel;
+}
+
+@keyframes inhoud-uit {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes inhoud-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes vt-fade-uit {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes titel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* Gedeelde elementen (morph) en de header: zachte vormverandering */
+html[data-astro-transition]::view-transition-group(*) {
+  animation-duration: var(--dur-lg);
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* De rest van de pagina (root) wisselt zonder eigen animatie */
+html[data-astro-transition]::view-transition-group(root),
+html[data-astro-transition]::view-transition-new(root) {
+  animation: none;
+}
+
+html[data-astro-transition]::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+/* Aankondigingsbalk en footer bewegen niet mee */
+html[data-astro-transition]::view-transition-group(aankondiging),
+html[data-astro-transition]::view-transition-group(site-footer),
+html[data-astro-transition]::view-transition-new(aankondiging),
+html[data-astro-transition]::view-transition-new(site-footer) {
+  animation: none;
+}
+
+html[data-astro-transition]::view-transition-old(aankondiging),
+html[data-astro-transition]::view-transition-old(site-footer) {
+  animation: none;
+  opacity: 0;
+}
+
+/* Hoofdinhoud: oud fadet uit en 12px omhoog, nieuw fadet in vanaf 16px lager
+   (met een lichte overlap). De groep zelf verschuift niet. */
+html[data-astro-transition]::view-transition-group(inhoud) {
+  animation: none;
+}
+
+html[data-astro-transition]::view-transition-old(inhoud) {
+  animation: inhoud-uit var(--dur-sm) var(--ease-in) both;
+}
+
+html[data-astro-transition]::view-transition-new(inhoud) {
+  animation: inhoud-in var(--dur-lg) var(--ease-out) 120ms both;
+}
+
+/* Het actieve menulijntje schuift naar het nieuwe item */
+html[data-astro-transition]::view-transition-group(nav-indicator) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* Paginatitel: fade + scale 0.98 → 1 */
+html[data-astro-transition]::view-transition-old(paginatitel) {
+  animation: vt-fade-uit var(--dur-sm) var(--ease-in) both;
+}
+
+html[data-astro-transition]::view-transition-new(paginatitel) {
+  animation: titel-in var(--dur-lg) var(--ease-out) both;
+}
+
+/* Productfoto's zonder tegenhanger op de andere pagina bewegen mee met de inhoud */
+html[data-astro-transition]::view-transition-old(*.product):only-child {
+  animation: inhoud-uit var(--dur-sm) var(--ease-in) both;
+}
+
+html[data-astro-transition]::view-transition-new(*.product):only-child {
+  animation: inhoud-in var(--dur-lg) var(--ease-out) 120ms both;
+}
+
+/* Beperkte beweging: enkel een crossfade van 150ms, niets verschuift */
+html.minder-beweging[data-astro-transition]::view-transition-group(*) {
+  animation: none;
+}
+
+html.minder-beweging[data-astro-transition]::view-transition-old(*),
+html.minder-beweging[data-astro-transition]::view-transition-old(*.product):only-child {
+  animation: vt-fade-uit var(--dur-reduced) linear both;
+}
+
+html.minder-beweging[data-astro-transition]::view-transition-new(*),
+html.minder-beweging[data-astro-transition]::view-transition-new(*.product):only-child {
+  animation: vt-fade-in var(--dur-reduced) linear both;
+}
+
+html.minder-beweging[data-astro-transition]::view-transition-old(root),
+html.minder-beweging[data-astro-transition]::view-transition-new(root) {
+  animation: none;
+}
+
+/* ---- S35: scroll-reveal --------------------------------------------------
+   De beginstaat geldt enkel met JavaScript (.js op <html>) en zonder
+   beperkte beweging. Het script zet data-zichtbaar (eenmalig). */
+html.js:not(.minder-beweging) [data-reveal],
+html.js:not(.minder-beweging) [data-reveal-stagger] > * {
+  transition:
+    opacity var(--dur-xl) var(--ease-out),
+    transform var(--dur-xl) var(--ease-out);
+  transition-delay: var(--reveal-vertraging, 0ms);
+}
+
+/* reveal-up (standaard) */
+html.js:not(.minder-beweging) [data-reveal]:not([data-zichtbaar]),
+html.js:not(.minder-beweging) [data-reveal-stagger] > :not([data-zichtbaar]) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* reveal-fade: foto's (opacity + scale 1.04 → 1, 900ms). De zoom zit op de
+   foto zelf (binnen zijn kader), zodat het kader niet verschuift. */
+html.js:not(.minder-beweging) [data-reveal='fade'] {
+  transition: opacity 900ms var(--ease-out);
+  transition-delay: var(--reveal-vertraging, 0ms);
+}
+
+html.js:not(.minder-beweging) [data-reveal='fade']:not([data-zichtbaar]) {
+  transform: none;
+}
+
+html.js:not(.minder-beweging) [data-reveal='fade']:not([data-zichtbaar]) img {
+  transform: scale(1.04);
+}
+
+html.js:not(.minder-beweging) [data-reveal='fade'][data-reveal-bezig] img {
+  transition: transform 900ms var(--ease-out);
+}
+
+/* reveal-arch: boogfoto's, clip-path opent van onder naar boven (900ms) */
+html.js:not(.minder-beweging) [data-reveal='arch'] {
+  transition: clip-path 900ms var(--ease-in-out);
+  transition-delay: var(--reveal-vertraging, 0ms);
+}
+
+html.js:not(.minder-beweging) [data-reveal='arch']:not([data-zichtbaar]) {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0 0 0);
+}
+
+html.js:not(.minder-beweging) [data-reveal='arch'][data-zichtbaar] {
+  clip-path: inset(0 0 0 0);
+}
+
+/* reveal-draw: lijnen tekenen zichzelf (1000ms). Het element zelf blijft staan. */
+html.js:not(.minder-beweging) [data-reveal='draw'],
+html.js:not(.minder-beweging) [data-reveal='draw']:not([data-zichtbaar]) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* SVG-lijnen: stroke-dashoffset. Het script zet pathLength=1 op elke vorm; de
+   selector gebruikt bewust geen [pathLength], want Chrome herberekent de stijl
+   niet als dat SVG-attribuut later via JavaScript wordt gezet. */
+html.js:not(.minder-beweging) [data-reveal='draw'] :is(path, line, polyline, polygon, circle, ellipse, rect) {
+  stroke-dasharray: 1px; /* met pathLength=1: één streep zo lang als de lijn */
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1000ms var(--ease-in-out);
+  transition-delay: 200ms;
+}
+
+html.js:not(.minder-beweging) [data-reveal='draw']:not([data-zichtbaar]) :is(path, line, polyline, polygon, circle, ellipse, rect) {
+  stroke-dashoffset: 1px;
+}
+
+/* Strikje-scheider: de lijntjes tekenen zich vanuit het strikje naar buiten
+   (clip-path, zodat de afmetingen van de lijntjes niet veranderen) */
+html.js:not(.minder-beweging) [data-reveal='draw'] .strik-scheider__lijn {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1000ms var(--ease-out);
+}
+
+html.js:not(.minder-beweging) [data-reveal='draw']:not([data-zichtbaar]) .strik-scheider__lijn:first-child {
+  clip-path: inset(0 0 0 100%);
+}
+
+html.js:not(.minder-beweging) [data-reveal='draw']:not([data-zichtbaar]) .strik-scheider__lijn:last-child {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* Karamel lijntje: tekent van links naar rechts */
+html.js:not(.minder-beweging) [data-reveal='draw'][data-ornament='lijn'] {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1000ms var(--ease-out);
+}
+
+html.js:not(.minder-beweging) [data-reveal='draw'][data-ornament='lijn']:not([data-zichtbaar]) {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* Handtekening en ander script: "schrijft" van links naar rechts */
+html.js:not(.minder-beweging) [data-reveal='draw'][data-handtekening] {
+  clip-path: inset(-30% -10% -30% -10%);
+  transition: clip-path 1000ms var(--ease-in-out);
+}
+
+html.js:not(.minder-beweging) [data-reveal='draw'][data-handtekening]:not([data-zichtbaar]) {
+  clip-path: inset(-30% 100% -30% -10%);
+}
+
+/* Meteen tonen zonder animatie (bv. het doel van een morph, S34) */
+html.js:not(.minder-beweging) [data-reveal-direct],
+html.js:not(.minder-beweging) [data-reveal-direct] * {
+  transition: none !important;
+}
+
+/* ---- S31: vliegende thumbnail naar het mandje ------------------------------ */
+.vlieg-foto {
+  position: fixed;
+  z-index: 200;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  border: 2px solid var(--c-surface);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--sh-2);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* S39: de lightbox-morph loopt via de Web Animations API (Lightbox.astro). */

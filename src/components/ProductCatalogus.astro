@@ -1,0 +1,27 @@
+---
+/**
+ * Productcatalogus voor de browser (S21): een klein JSON-blok met per
+ * product de gegevens die het winkelmandje nodig heeft (naam, prijs,
+ * porties, thumbnail). Staat op elke pagina (BaseLayout), zodat
+ * src/scripts/mandje.ts onbekende slugs kan herkennen en de teller klopt.
+ */
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+
+const producten = await getCollection('producten');
+const lijst = await Promise.all(
+  producten.map(async ({ data: p }) => {
+    const foto = await getImage({ src: p.foto, width: 192, height: 240 });
+    return {
+      slug: p.slug,
+      naam: p.naam,
+      prijsVanaf: p.prijsVanaf,
+      porties: p.porties,
+      foto: foto.src,
+      fotoAlt: p.fotoAlt,
+    };
+  }),
+);
+---
+
+<script type="application/json" id="demi-producten" set:html={JSON.stringify(lijst)} />

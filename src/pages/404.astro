@@ -1,0 +1,74 @@
+---
+/** 404-pagina (S28) in de huisstijl. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Knop from '../components/Knop.astro';
+import Taartdoos from '../components/Taartdoos.astro';
+---
+
+<BaseLayout
+  title="Pagina niet gevonden – Demi-taarten"
+  description="Deze pagina van Demi-taarten bestaat niet (meer). Ga terug naar de startpagina of bekijk het aanbod met huisgemaakte cakes, brookies en desserts."
+  noindex
+>
+  <section class="niet-gevonden" aria-labelledby="niet-gevonden-titel" data-niet-gevonden>
+    <div class="container niet-gevonden__binnen">
+      <Taartdoos grootte={128} />
+      <p class="eyebrow niet-gevonden__eyebrow">Fout 404</p>
+      <h1 id="niet-gevonden-titel">Oeps, deze pagina is <span class="script">opgegeten</span></h1>
+      <p class="lead niet-gevonden__tekst">
+        De pagina die je zoekt, bestaat niet (meer). Misschien vind je hieronder wel iets lekkers.
+      </p>
+      <div class="niet-gevonden__knoppen">
+        <Knop href="/">Naar home</Knop>
+        <Knop variant="secundair" href="/aanbod">Bekijk het aanbod</Knop>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .niet-gevonden {
+    padding-block: var(--sp-8);
+    background: var(--c-bg); /* niet poederroze: anders loopt het vlak over in de footer */
+    text-align: center;
+  }
+
+  .niet-gevonden__binnen {
+    display: grid;
+    justify-items: center;
+  }
+
+  .niet-gevonden__eyebrow {
+    margin-top: var(--sp-5);
+  }
+
+  .niet-gevonden h1 {
+    max-width: 18ch;
+  }
+
+  .niet-gevonden__tekst {
+    max-width: 44ch;
+    color: var(--c-text-muted);
+  }
+
+  .niet-gevonden__knoppen {
+    display: grid;
+    gap: var(--sp-3);
+    width: 100%;
+    margin-top: var(--sp-4);
+  }
+
+  @media (min-width: 480px) {
+    .niet-gevonden__knoppen {
+      display: flex;
+      justify-content: center;
+      width: auto;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .niet-gevonden {
+      padding-block: var(--sp-9) var(--sp-10);
+    }
+  }
+</style>

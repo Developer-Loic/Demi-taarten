@@ -1,0 +1,245 @@
+---
+/**
+ * "Wat klanten zeggen" op Home (design.md §6.5 Reviewkaart, §8.8, S16).
+ * Poederroze sectie met 3 reviewkaarten uit src/data/reviews.ts en
+ * bloemtakken links en rechts. Onder 1024px een slider (1 kaart, scroll-snap,
+ * swipebaar) met bolletjes-navigatie; geen automatisch afspelen.
+ * Vanaf 1024px: 3 kolommen.
+ */
+import { reviews } from '../../data/reviews';
+import Bloemtak from '../Bloemtak.astro';
+import Icoon from '../Icoon.astro';
+import StrikScheider from '../StrikScheider.astro';
+---
+
+<section class="reviews bloemtak-vlak" aria-labelledby="reviews-titel" data-reviews>
+  <Bloemtak hoek="linksonder" grootte={160} />
+  <Bloemtak hoek="rechtsboven" grootte={160} />
+  <div class="container">
+    <!-- Zoals de wireframe: enkel een eyebrow als kop, met een strikje eronder -->
+    <h2 class="eyebrow reviews__kop" id="reviews-titel">Wat klanten zeggen</h2>
+    <StrikScheider class="reviews__strik" />
+
+    <ul class="reviews__rij" role="list" aria-labelledby="reviews-titel" data-reviews-rij data-reveal-stagger data-scrolbaar>
+      {
+        reviews.map((r, i) => (
+          <li class="reviews__item" id={`review-${i + 1}`} data-review>
+            <figure class="review">
+              <p class="review__sterren" role="img" aria-label={`${r.sterren} op 5 sterren`}>
+                {Array.from({ length: r.sterren }, () => (
+                  <Icoon naam="ster" grootte={18} />
+                ))}
+              </p>
+              <blockquote class="review__citaat">
+                <p>“{r.tekst}”</p>
+              </blockquote>
+              <figcaption class="label review__naam">— {r.naam}</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="reviews__bolletjes" hidden data-reviews-bolletjes>
+      {
+        reviews.map((_, i) => (
+          <button
+            type="button"
+            class="reviews__bolletje"
+            aria-label={`Review ${i + 1} van ${reviews.length}`}
+            aria-controls={`review-${i + 1}`}
+            aria-current={i === 0 ? 'true' : undefined}
+            data-bolletje={i}
+          >
+            <span aria-hidden="true"></span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { opElkePagina } from '../../scripts/pagina';
+
+  // Ook na een paginaovergang (S33): opnieuw opstarten op de nieuwe pagina.
+  opElkePagina((signal) => {
+    document.querySelectorAll<HTMLElement>('[data-reviews]').forEach((sectie) => {
+      const rij = sectie.querySelector<HTMLElement>('[data-reviews-rij]')!;
+      const balk = sectie.querySelector<HTMLElement>('[data-reviews-bolletjes]')!;
+      const bolletjes = [...balk.querySelectorAll<HTMLButtonElement>('[data-bolletje]')];
+      balk.hidden = false;
+
+      const actief = () => Math.round(rij.scrollLeft / Math.max(1, rij.clientWidth));
+
+      const markeer = (index: number) => {
+        bolletjes.forEach((b, i) => {
+          if (i === index) b.setAttribute('aria-current', 'true');
+          else b.removeAttribute('aria-current');
+        });
+      };
+
+      bolletjes.forEach((b, i) =>
+        b.addEventListener('click', () => {
+          rij.scrollTo({ left: i * rij.clientWidth });
+          markeer(i);
+        }),
+      );
+
+      let wacht = 0;
+      rij.addEventListener(
+        'scroll',
+        () => {
+          cancelAnimationFrame(wacht);
+          wacht = requestAnimationFrame(() => markeer(actief()));
+        },
+        { passive: true },
+      );
+    });
+  });
+</script>
+
+<style>
+  .reviews {
+    padding-block: var(--sp-8);
+    background: var(--c-powder);
+  }
+
+  .reviews__kop {
+    margin: 0 0 var(--sp-3);
+    text-align: center;
+  }
+
+  .reviews :global(.reviews__strik) {
+    margin-bottom: var(--sp-6);
+  }
+
+  /* Mobiel/tablet: slider met 1 kaart */
+  .reviews__rij {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .reviews__rij::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reviews__item {
+    display: flex;
+    flex: 0 0 100%;
+    min-width: 0;
+    padding: var(--sp-1);
+    scroll-snap-align: start;
+  }
+
+  .review {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: var(--sp-6) var(--sp-5);
+    border: 1px solid var(--c-nude);
+    border-radius: var(--r-lg);
+    background: var(--c-surface);
+    text-align: center;
+  }
+
+  .review__sterren {
+    display: flex;
+    gap: var(--sp-1);
+    margin: 0 0 var(--sp-4);
+    color: var(--c-gold);
+  }
+
+  .review__citaat {
+    flex: 1;
+    margin: 0 0 var(--sp-4);
+  }
+
+  .review__citaat p {
+    margin: 0;
+    font-family: var(--ff-heading);
+    font-size: 1.25rem; /* 20px – §6.5 */
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--c-text);
+  }
+
+  .review__naam {
+    color: var(--c-text-muted);
+  }
+
+  .reviews__bolletjes {
+    display: flex;
+    justify-content: center;
+    gap: var(--sp-1);
+    margin-top: var(--sp-4);
+  }
+
+  .reviews__bolletjes[hidden] {
+    display: none;
+  }
+
+  /* Klikvlak 44×44, zichtbaar bolletje 10px */
+  .reviews__bolletje {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .reviews__bolletje span {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--c-accent);
+    border-radius: 50%;
+    transition: background-color var(--dur-sm) var(--ease-out);
+  }
+
+  .reviews__bolletje[aria-current='true'] span {
+    background: var(--c-accent);
+  }
+
+  /* Desktop: 3 kolommen, geen bolletjes */
+  @media (min-width: 1024px) {
+    .reviews {
+      padding-block: var(--sp-9);
+    }
+
+    .reviews__rij {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-5);
+      overflow: visible;
+    }
+
+    .reviews__item {
+      padding: 0;
+    }
+
+    .reviews__bolletjes,
+    .reviews__bolletjes[hidden] {
+      display: none;
+    }
+  }
+
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  :global(html.minder-beweging) .reviews__rij {
+    scroll-behavior: auto;
+  }
+</style>

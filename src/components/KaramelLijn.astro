@@ -1,0 +1,20 @@
+---
+/** Karamel lijntje (design.md §4, S08): 48×2px onder links uitgelijnde titels. Decoratief. */
+interface Props {
+  /** S35: tekent zichzelf bij het in beeld scrollen (reveal-draw). */
+  reveal?: boolean;
+  class?: string;
+}
+const { reveal = true, class: klasse } = Astro.props;
+---
+
+<span class:list={['karamel-lijn', klasse]} aria-hidden="true" data-ornament="lijn" data-reveal={reveal ? 'draw' : undefined}></span>
+
+<style>
+  .karamel-lijn {
+    display: block;
+    width: 48px;
+    height: 2px;
+    background: var(--c-gold);
+  }
+</style>

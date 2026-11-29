@@ -1,0 +1,89 @@
+---
+/**
+ * Terug-naar-boven-knop (design.md §8.8 en §6.3, S40): ronde icoonknop
+ * rechtsonder. Verschijnt na 2 schermhoogtes scrollen (fade + slide-up) en
+ * is daarvoor niet focusbaar (inert). De logica staat in src/scripts/site.ts.
+ * Overlapt niet met de toast (S30) of de plakkende totaalbalk in het mandje.
+ */
+import Icoon from './Icoon.astro';
+---
+
+<button type="button" class="terug-boven" aria-label="Terug naar boven" aria-hidden="true" inert data-terug-boven>
+  <Icoon naam="chevron-omlaag" grootte={22} class="terug-boven__icoon" />
+</button>
+
+<style>
+  .terug-boven {
+    position: fixed;
+    right: var(--sp-4);
+    bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--c-nude);
+    border-radius: 50%;
+    background: var(--c-surface);
+    color: var(--c-accent);
+    box-shadow: var(--sh-2);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity var(--dur-md) var(--ease-out),
+      transform var(--dur-md) var(--ease-out),
+      visibility 0s linear var(--dur-md),
+      background-color var(--dur-sm) var(--ease-out);
+  }
+
+  .terug-boven:global(.is-zichtbaar) {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity var(--dur-md) var(--ease-out),
+      transform var(--dur-md) var(--ease-out),
+      visibility 0s,
+      background-color var(--dur-sm) var(--ease-out);
+  }
+
+  .terug-boven:hover {
+    background: var(--c-powder);
+  }
+
+  .terug-boven :global(.terug-boven__icoon) {
+    transform: rotate(180deg);
+  }
+
+  @media (min-width: 768px) {
+    .terug-boven {
+      right: var(--sp-5);
+      bottom: var(--sp-5);
+    }
+  }
+
+  /* Niet over de plakkende totaalbalk van het mandje (onder 1024px) */
+  @media (max-width: 1023.98px) {
+    :global(html:has([data-mandje][data-staat='gevuld'])) .terug-boven {
+      display: none;
+    }
+  }
+
+  /* Niet onder de toast, die op mobiel onderaan staat */
+  @media (max-width: 767.98px) {
+    :global(html:has([data-toast].is-open)) .terug-boven {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  :global(html.minder-beweging) .terug-boven,
+  :global(html.minder-beweging) .terug-boven:global(.is-zichtbaar) {
+    transform: none;
+  }
+</style>

@@ -1,0 +1,271 @@
+---
+/**
+ * Aanbod (design.md §7.2, S17): paginakop, alle producten als productkaarten,
+ * uitleg over allergenen (#allergenen, link uit de footer), glas-kaart
+ * "Iets anders in gedachten?" en de CTA-band.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Paginakop from '../components/Paginakop.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Knop from '../components/Knop.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Filterbalk from '../components/Filterbalk.astro';
+import { CATEGORIEEN, CATEGORIE_NAMEN } from '../data/product-schema';
+import { splitsAccent } from '../lib/accent';
+
+const producten = await getCollection('producten');
+const glasTitel = splitsAccent('Iets anders in *gedachten*?');
+
+const keuzes = [{ waarde: 'alles', label: 'Alles' }, ...CATEGORIEEN.map((c) => ({ waarde: c, label: CATEGORIE_NAMEN[c] }))];
+const schakelaars = [
+  { waarde: 'vegan', label: 'Vegan', icoon: 'blad' as const },
+  { waarde: 'glutenvrij', label: 'Glutenvrij' },
+];
+---
+
+<BaseLayout title="Aanbod – Demi-taarten" description="Ontdek het aanbod van Demi-taarten: cakes, brookies, cupcakes, taarten en desserts op bestelling, ook vegan en glutenvrij, met alle allergenen erbij.">
+  <Paginakop
+    eyebrow="Aanbod"
+    titel="Onze *lekkernijen*"
+    intro="Alles huisgemaakt en op bestelling. Bij elk dessert vind je de ingrediënten en allergenen."
+  />
+
+  <section class="aanbod" aria-labelledby="aanbod-titel" data-aanbod>
+    <h2 class="visually-hidden" id="aanbod-titel">Alle desserts</h2>
+    <Filterbalk groepLabel="Soort" keuzes={keuzes} schakelaarsLabel="Dieet" schakelaars={schakelaars} sticky />
+    <div class="container aanbod__binnen">
+      <ul class="productraster" role="list" data-aanbod-raster data-reveal-stagger>
+        {
+          producten.map(({ data: p }) => (
+            <li
+              data-aanbod-item
+              data-categorie={p.categorie}
+              data-vegan={p.labels.includes('vegan') ? '1' : undefined}
+              data-glutenvrij={p.labels.includes('glutenvrij') ? '1' : undefined}
+            >
+              <ProductCard product={p} />
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="aanbod__leeg" hidden data-filter-leeg>
+        <p>Geen desserts gevonden met deze filters.</p>
+        <Knop variant="secundair" data-filter-reset>Toon alles</Knop>
+      </div>
+    </div>
+  </section>
+
+  <div class="container aanbod__onder">
+    <section class="aanbod__allergenen" id="allergenen" aria-labelledby="allergenen-titel">
+      <h2 class="label aanbod__allergenen-titel" id="allergenen-titel">Allergenen</h2>
+      <p>
+        Bij elk dessert vind je een knop <strong>Allergenen</strong>. Die toont de ingrediënten, de allergenen die erin
+        zitten en waarvan er sporen kunnen zijn. Twijfel je? <a class="tekstlink" href="/contact">Vraag het gerust</a>.
+      </p>
+    </section>
+
+    <section class="glass aanbod__opmaat" aria-labelledby="opmaat-titel" data-op-maat data-reveal>
+      <div>
+        <h2 class="aanbod__opmaat-titel" id="opmaat-titel">
+          {glasTitel.map((d) => (d.accent ? <span class="script">{d.tekst}</span> : d.tekst))}
+        </h2>
+        <p>Ik maak ook desserts op maat voor jouw gelegenheid.</p>
+      </div>
+      <Knop href="/contact" variant="primair" class="aanbod__opmaat-knop">Contacteer me</Knop>
+    </section>
+  </div>
+
+  <CtaBand />
+</BaseLayout>
+
+<script>
+  import { opElkePagina } from '../scripts/pagina';
+  import { filterMetOvergang, koppelPill, scrolChipInBeeld } from '../scripts/filter-animatie';
+
+  // Ook na een paginaovergang (S33): opnieuw opstarten op de nieuwe pagina.
+  opElkePagina((signal) => {
+    // Filteren op soort + vegan/glutenvrij (S18). De filters staan in de URL,
+    // bv. /aanbod?categorie=brookies&vegan=1. Zonder JavaScript is alles zichtbaar.
+    const balk = document.querySelector<HTMLElement>('[data-filterbalk]');
+    const items = [...document.querySelectorAll<HTMLElement>('[data-aanbod-item]')];
+    if (balk && items.length) {
+      const keuzeKnoppen = [...balk.querySelectorAll<HTMLButtonElement>('[data-filter-keuze]')];
+      const schakelKnoppen = [...balk.querySelectorAll<HTMLButtonElement>('[data-filter-schakelaar]')];
+      const aantal = balk.querySelector<HTMLElement>('[data-filter-aantal]')!;
+      const leeg = document.querySelector<HTMLElement>('[data-filter-leeg]')!;
+      const categorieen = keuzeKnoppen.map((k) => k.dataset.filterKeuze!);
+      const schakelaars = schakelKnoppen.map((k) => k.dataset.filterSchakelaar!);
+
+      const params = new URLSearchParams(location.search);
+      let categorie = categorieen.includes(params.get('categorie') ?? '') ? params.get('categorie')! : 'alles';
+      const aan = new Set(schakelaars.filter((s) => params.get(s) === '1'));
+
+      function pasToe() {
+        let zichtbaar = 0;
+        for (const item of items) {
+          const past =
+            (categorie === 'alles' || item.dataset.categorie === categorie) &&
+            [...aan].every((s) => item.dataset[s] === '1');
+          item.hidden = !past;
+          if (past) zichtbaar++;
+        }
+        keuzeKnoppen.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.filterKeuze === categorie)));
+        schakelKnoppen.forEach((k) => k.setAttribute('aria-pressed', String(aan.has(k.dataset.filterSchakelaar!))));
+        leeg.hidden = zichtbaar > 0;
+        aantal.textContent = `${zichtbaar} ${zichtbaar === 1 ? 'dessert' : 'desserts'}`;
+
+        const url = new URL(location.href);
+        url.searchParams.delete('categorie');
+        schakelaars.forEach((s) => url.searchParams.delete(s));
+        if (categorie !== 'alles') url.searchParams.set('categorie', categorie);
+        schakelaars.forEach((s) => aan.has(s) && url.searchParams.set(s, '1'));
+        history.replaceState(history.state, '', url);
+      }
+
+      // S38: kaarten schuiven vloeiend naar hun nieuwe plek; de pill volgt de gekozen chip.
+      const pill = koppelPill(keuzeKnoppen[0].parentElement!, signal);
+      const actieveChip = () => keuzeKnoppen.find((k) => k.dataset.filterKeuze === categorie) ?? null;
+      const filter = () => filterMetOvergang(items, pasToe);
+
+      keuzeKnoppen.forEach((k) =>
+        k.addEventListener('click', () => {
+          const van = actieveChip();
+          categorie = k.dataset.filterKeuze!;
+          filter();
+          pill.zet(van, k);
+        }),
+      );
+      schakelKnoppen.forEach((k) =>
+        k.addEventListener('click', () => {
+          const s = k.dataset.filterSchakelaar!;
+          if (aan.has(s)) aan.delete(s);
+          else aan.add(s);
+          filter();
+          scrolChipInBeeld(k);
+        }),
+      );
+      document.querySelector('[data-filter-reset]')?.addEventListener('click', () => {
+        const van = actieveChip();
+        categorie = 'alles';
+        aan.clear();
+        filter();
+        pill.zet(van, keuzeKnoppen[0]);
+        keuzeKnoppen[0].focus();
+      });
+
+      balk.hidden = false;
+      pasToe();
+      // Een filter uit de URL: die chip meteen in beeld.
+      const gekozen = actieveChip();
+      if (gekozen) scrolChipInBeeld(gekozen, false);
+    }
+  });
+</script>
+
+<style>
+  .aanbod {
+    /* Hoogte van de plakkende filterbalk (chips 44px + 2×12px + rand) */
+    --filterbalk-h: 72px;
+    padding-bottom: var(--sp-7);
+  }
+
+  .aanbod__binnen {
+    padding-top: var(--sp-6);
+  }
+
+  .aanbod__leeg {
+    padding: var(--sp-7) 0;
+    text-align: center;
+  }
+
+  .aanbod__leeg[hidden] {
+    display: none;
+  }
+
+  .aanbod__leeg p {
+    font-family: var(--ff-heading);
+    font-size: var(--fs-lead);
+    font-style: italic;
+    color: var(--c-text-muted);
+  }
+
+  /* Ankerdoel /aanbod#[slug]: html heeft al scroll-padding-top voor de header (S05);
+     de kaart krijgt daar de hoogte van de filterbalk (S18) bij. */
+  .aanbod :global(.productkaart) {
+    scroll-margin-top: var(--filterbalk-h, 0px);
+  }
+
+  .aanbod__onder {
+    display: grid;
+    gap: var(--sp-6);
+    padding-bottom: var(--sp-8);
+  }
+
+  .aanbod__allergenen {
+    max-width: 65ch;
+  }
+
+  .aanbod__allergenen-titel {
+    margin: 0 0 var(--sp-2);
+    font-family: var(--ff-body);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    color: var(--c-text);
+  }
+
+  .aanbod__allergenen p {
+    margin: 0;
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .aanbod__opmaat {
+    display: grid;
+    gap: var(--sp-5);
+    align-items: center;
+    padding: var(--sp-6) var(--sp-5);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+  }
+
+  .aanbod__opmaat-titel {
+    margin: 0 0 var(--sp-2);
+  }
+
+  .aanbod__opmaat p {
+    margin: 0;
+    color: var(--c-text-muted);
+  }
+
+  .aanbod__opmaat :global(.aanbod__opmaat-knop) {
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .aanbod {
+      padding-bottom: var(--sp-8);
+    }
+
+    .aanbod__binnen {
+      padding-top: var(--sp-7);
+    }
+
+    .aanbod__opmaat {
+      grid-template-columns: 1fr auto;
+      gap: var(--sp-7);
+      padding: var(--sp-7);
+    }
+
+    .aanbod__opmaat :global(.aanbod__opmaat-knop) {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .aanbod__onder {
+      padding-bottom: var(--sp-9);
+    }
+  }
+</style>

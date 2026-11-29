@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Design tokens – Demi-taarten
+   Bron: docs/design/design.md (§2 kleuren, §3 typografie, §4 spacing/hoeken/
+   schaduwen, §8.1 beweging). Waarden NIET wijzigen zonder design.md aan te passen.
+
+   Breakpoints (mobiel-eerst, min-width) – kunnen niet als CSS-variabele in
+   media queries; gebruik deze vaste waarden:
+     sm 480px · md 768px · lg 1024px · xl 1280px
+   ========================================================================== */
+
+:root {
+  /* ---- Kleuren (§2) ---------------------------------------------------- */
+  --c-bg: #FBF4F1;           /* Crème-blush – hoofdachtergrond */
+  --c-surface: #FFFBF9;      /* Wit-room – kaarten, formulieren, panelen */
+  --c-powder: #F3E1DA;       /* Poederroze – afwisselende secties, chips */
+  --c-nude: #E8CFC4;         /* Nude – randen, scheidingslijnen */
+  --c-nude-veld: #A88577;    /* Nude-donker – rand van invoervelden, vinkvakjes en keuzerondjes (S43: 3:1 niet-tekstcontrast) */
+  --c-rose-deco: #E3A9B0;    /* Lichtroze – ALLEEN decoratief (of tekst op groen) */
+  --c-gold: #C8957E;         /* Karamel – lijntjes, sterren (decoratief) */
+  --c-accent: #9E4A5A;       /* Framboosroze – knoppen, links, script-woorden */
+  --c-accent-hover: #843C4B; /* Diep framboos – hover/active */
+  --c-green: #1F3D36;        /* Patisseriegroen – balk, CTA-band, footerbalk */
+  --c-green-soft: #DCE5E0;   /* Saliegroen – labels vegan/glutenvrij */
+  --c-text: #3B2A25;         /* Chocolade – hoofdtekst en titels */
+  --c-text-muted: #6E5A54;   /* Cacao – secundaire tekst */
+  --c-on-dark: #FBF4F1;      /* Crème – tekst op groen */
+  --c-error: #A3302F;        /* Kersrood – foutmeldingen */
+  --c-success: #2F6B4F;      /* Pistache-donker – bevestigingen */
+
+  /* ---- Lettertypes (§3) ------------------------------------------------ */
+  --ff-heading: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --ff-script: "Parisienne", "Brush Script MT", cursive;
+  --ff-body: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ---- Typeschaal (§3) --------------------------------------------------
+     Vloeiend tussen 375px (mobiel) en 1280px (desktop) viewport:
+     clamp(min, min - helling*375px + helling*100vw, max)                    */
+  --fs-display: clamp(2.75rem, 2.0249rem + 3.0939vw, 4.5rem);   /* 44 -> 72px */
+  --fs-h1: clamp(2.25rem, 1.8356rem + 1.768vw, 3.25rem);        /* 36 -> 52px */
+  --fs-h2: clamp(1.875rem, 1.616rem + 1.105vw, 2.5rem);         /* 30 -> 40px */
+  --fs-h3: clamp(1.25rem, 1.1464rem + 0.442vw, 1.5rem);         /* 20 -> 24px */
+  --fs-script: 1.15em;                                          /* 1.15x omringende titel */
+  --fs-lead: clamp(1.125rem, 1.0214rem + 0.442vw, 1.375rem);    /* 18 -> 22px */
+  --fs-body: clamp(1rem, 0.9741rem + 0.1105vw, 1.0625rem);      /* 16 -> 17px */
+  --fs-small: 0.875rem;                                         /* 14px */
+  --fs-label: clamp(0.75rem, 0.7241rem + 0.1105vw, 0.8125rem);  /* 12 -> 13px */
+
+  --lh-display: 1.05;
+  --lh-h1: 1.1;
+  --lh-body: 1.65;
+  --ls-label: 0.18em;
+
+  /* ---- Spacing (§4, basis 8px) ----------------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  --sp-10: 128px;
+
+  /* ---- Containers (§4) ------------------------------------------------- */
+  --container-max: 1200px;
+  --container-narrow: 720px;
+  --container-pad: 20px; /* 40px vanaf md (768px), zie global.css */
+
+  /* ---- Afgeronde hoeken (§4) ------------------------------------------- */
+  --r-sm: 8px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-arch: 999px 999px 24px 24px;
+  --r-pill: 999px;
+
+  /* ---- Schaduwen (§4, warm getint) ------------------------------------- */
+  --sh-1: 0 1px 2px rgba(59,42,37,.06), 0 2px 8px rgba(59,42,37,.05);
+  --sh-2: 0 8px 24px rgba(158,74,90,.12);
+  --sh-3: 0 20px 48px rgba(59,42,37,.18);
+
+  /* ---- Beweging (§8.1) ------------------------------------------------- */
+  --dur-xs: 120ms;
+  --dur-sm: 200ms;
+  --dur-md: 350ms;
+  --dur-lg: 500ms;
+  --dur-xl: 700ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-reduced: 150ms; /* korte fade bij beperkte beweging (§8.9) */
+}

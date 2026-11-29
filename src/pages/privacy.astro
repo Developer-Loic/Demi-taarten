@@ -1,0 +1,53 @@
+---
+/** Privacyverklaring (S28). VOORBEELD – na te kijken door Demi. */
+import TekstPagina from '../components/TekstPagina.astro';
+import { site } from '../config/site';
+---
+
+<TekstPagina
+  title="Privacyverklaring – Demi-taarten"
+  description="Lees hoe Demi-taarten omgaat met je persoonsgegevens: welke gegevens ik verzamel bij een bestelling of vraag, waarom, hoelang ik ze bewaar en je rechten."
+  eyebrow="Privacy"
+  titel="Privacyverklaring"
+  intro="Ik ga zorgvuldig om met je gegevens. Hier lees je hoe."
+>
+  <h2>Welke gegevens verzamel ik?</h2>
+  <p>
+    Als je een bestelling plaatst of me een bericht stuurt, vraag ik je naam, e-mailadres en telefoonnummer.
+    Bij een levering ook je adres. Daarnaast bewaar ik wat je zelf invult, zoals de gewenste datum, de
+    gelegenheid en eventuele allergieën.
+  </p>
+  <p>
+    Je winkelmandje wordt enkel in je eigen browser bewaard (localStorage) en pas naar mij verstuurd als je
+    bestelt. Deze website gebruikt geen tracking-cookies.
+  </p>
+
+  <h2>Waarvoor gebruik ik ze?</h2>
+  <ul>
+    <li>om je bestelling te bevestigen, te bakken en af te spreken wanneer je ze afhaalt of ik lever;</li>
+    <li>om je vraag te beantwoorden;</li>
+    <li>om rekening te houden met allergieën die je doorgeeft;</li>
+    <li>om je de nieuwsbrief te sturen, enkel als je je daarvoor inschrijft.</li>
+  </ul>
+  <p>Ik verkoop je gegevens nooit en geef ze niet door aan anderen, behalve als de wet dat verplicht.</p>
+
+  <h2>Hoe lang bewaar ik ze?</h2>
+  <p>
+    Gegevens van bestellingen bewaar ik zolang dat nodig is voor de boekhouding (wettelijk tot 7 jaar).
+    Berichten via het contactformulier verwijder ik binnen een jaar nadat je vraag beantwoord is. Je
+    inschrijving op de nieuwsbrief loopt tot je je uitschrijft.
+  </p>
+
+  <h2>Je rechten</h2>
+  <p>
+    Je mag altijd vragen welke gegevens ik over je heb, ze laten verbeteren of verwijderen, en je kunt je
+    toestemming intrekken. Ben je niet tevreden over hoe ik met je gegevens omga, dan kun je een klacht
+    indienen bij de Gegevensbeschermingsautoriteit.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Vragen over je gegevens? Mail naar <a class="tekstlink" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>{' '}
+    of gebruik het <a class="tekstlink" href="/contact">contactformulier</a>.
+  </p>
+</TekstPagina>

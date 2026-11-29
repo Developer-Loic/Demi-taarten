@@ -1,0 +1,83 @@
+---
+/**
+ * Sectietitel (design.md §3, S08): eyebrow (framboos, kapitalen) → titel
+ * (Cormorant, standaard <h2>) met optioneel één script-accentwoord →
+ * ornament (strikje-scheider of karamel lijntje).
+ *
+ * Accentwoord: zet het tussen sterretjes, bv. titel="Uit het *aanbod*".
+ */
+import { splitsAccent } from '../lib/accent';
+import StrikScheider from './StrikScheider.astro';
+import KaramelLijn from './KaramelLijn.astro';
+
+interface Props {
+  titel: string;
+  eyebrow?: string;
+  /** Kopniveau, standaard 2. */
+  niveau?: 1 | 2 | 3 | 4;
+  /** Standaard: strikje bij gecentreerde titels, karamel lijntje bij links uitgelijnde. */
+  ornament?: 'strik' | 'lijn' | 'geen';
+  strikKleur?: 'roze' | 'karamel';
+  uitlijning?: 'midden' | 'links';
+  /** id van de kop, bv. voor aria-labelledby op de sectie. */
+  id?: string;
+  class?: string;
+}
+
+const {
+  titel,
+  eyebrow,
+  niveau = 2,
+  uitlijning = 'midden',
+  ornament = uitlijning === 'links' ? 'lijn' : 'strik',
+  strikKleur = 'roze',
+  id,
+  class: klasse,
+} = Astro.props;
+
+const Kop = `h${niveau}` as 'h1' | 'h2' | 'h3' | 'h4';
+const delen = splitsAccent(titel);
+---
+
+<div class:list={['sectietitel', `sectietitel--${uitlijning}`, klasse]} data-sectietitel data-reveal={niveau === 1 ? undefined : 'up'}>
+  {eyebrow && <p class="eyebrow sectietitel__eyebrow">{eyebrow}</p>}
+  <Kop class="sectietitel__titel" id={id}>
+    {delen.map((d) => (d.accent ? <span class="script">{d.tekst}</span> : d.tekst))}
+  </Kop>
+  {ornament === 'strik' && <StrikScheider kleur={strikKleur} class="sectietitel__ornament" />}
+  {ornament === 'lijn' && <KaramelLijn class="sectietitel__ornament" />}
+</div>
+
+<style>
+  .sectietitel {
+    margin-bottom: var(--sp-6);
+  }
+
+  .sectietitel--midden {
+    text-align: center;
+  }
+
+  .sectietitel--midden :global(.karamel-lijn) {
+    margin-inline: auto;
+  }
+
+  .sectietitel__eyebrow {
+    margin: 0 0 var(--sp-3);
+  }
+
+  .sectietitel__titel {
+    margin: 0;
+  }
+
+  /* h4 heeft geen eigen stijl in global.css: zelfde als h3 */
+  h4.sectietitel__titel {
+    font-family: var(--ff-heading);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .sectietitel :global(.sectietitel__ornament) {
+    margin-top: var(--sp-4);
+  }
+</style>

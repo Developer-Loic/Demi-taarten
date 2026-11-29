@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demi wireframes</title>
+<style>
+:root{
+  --bg:#f4f2f1; --frame:#ffffff; --line:#cfc8c5; --fill:#e9e5e3; --fill2:#dcd6d3;
+  --ink:#3b2a25; --muted:#8a7d79; --accent:#9e4a5a; --dark:#1f3d36; --powder:#f6ecea;
+  --note:#fff6c9; --note-ink:#6b5a12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+/* ---------- toolbar ---------- */
+.toolbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar h1{font:600 15px/1 system-ui;margin:0 12px 0 0;white-space:nowrap}
+.tabs,.sizes{display:flex;flex-wrap:wrap;gap:4px}
+.toolbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.toolbar button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sizes{margin-left:auto}
+.legend{font-size:12px;color:var(--muted);padding:8px 16px}
+.legend span{display:inline-block;margin-right:14px}
+/* ---------- frame ---------- */
+.stage{padding:16px;display:flex;justify-content:center}
+.frame{width:100%;max-width:1200px;background:var(--frame);border:1px solid var(--line);border-radius:10px;overflow:hidden;container-type:inline-size;container-name:f;transition:max-width .4s ease}
+.frame.mobile{max-width:390px;border-radius:28px;border-width:8px;border-color:#2b2b2b}
+section.page{display:none}
+section.page.on{display:block}
+/* ---------- primitives ---------- */
+.img{background:var(--fill);position:relative;border-radius:10px;min-height:80px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;text-align:center;padding:6px}
+.img::before,.img::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .5px),var(--fill2) calc(50% - .5px),var(--fill2) calc(50% + .5px),transparent calc(50% + .5px))}
+.img::after{transform:scaleX(-1)}
+.img>span{position:relative;z-index:1;background:var(--fill);padding:2px 6px;border-radius:4px}
+.arch{border-radius:999px 999px 14px 14px}
+.round{border-radius:999px}
+.line{height:9px;background:var(--fill2);border-radius:4px;margin:7px 0}
+.w30{width:30%}.w40{width:40%}.w50{width:50%}.w60{width:60%}.w70{width:70%}.w80{width:80%}.w90{width:90%}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.h{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:6px 0;line-height:1.1}
+.h i{color:var(--accent);font-family:"Brush Script MT","Segoe Script",cursive;font-style:normal}
+.h1{font-size:clamp(30px,5.5cqi,56px)} .h2{font-size:clamp(24px,3.4cqi,34px)} .h3{font-size:19px}
+.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 20px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;white-space:nowrap}
+.btn.sec{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.dark{background:var(--dark)}
+.btn.sm{min-height:30px;padding:0 12px;font-size:10px}
+.btn.full{width:100%}
+.chip{display:inline-flex;align-items:center;min-height:30px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:12px;white-space:nowrap}
+.chip.on{border-color:var(--accent);background:var(--powder);color:var(--accent)}
+.bow{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--muted);margin:10px auto;max-width:220px}
+.bow::before,.bow::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.glass{border:1px solid var(--line);border-radius:16px;background:rgba(246,236,234,.6);padding:18px}
+.field{margin:10px 0}
+.field .in{height:38px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
+.field .in.ta{height:84px}
+.field .label{color:var(--ink);letter-spacing:.04em;text-transform:none;font-size:12px}
+.choice{display:flex;gap:8px}
+.choice>div{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:13px}
+.choice>div.on{border-color:var(--accent);background:var(--powder)}
+.note{background:var(--note);color:var(--note-ink);border:1px dashed #d9c86a;border-radius:8px;padding:6px 10px;font-size:12px;margin:8px 0;display:inline-block}
+.note::before{content:"✦ ";}
+.wrap{padding:28px clamp(16px,4cqi,48px)}
+.powder{background:var(--powder)}
+.darkband{background:var(--dark);color:#f3ece8}
+.darkband .label,.darkband .eyebrow{color:#e3a9b0}
+.center{text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}
+.aside{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start}
+.sticky{position:sticky;top:70px}
+.scroll-x{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.scroll-x>*{flex:0 0 auto;scroll-snap-align:start}
+/* ---------- shared chrome ---------- */
+.annbar{background:var(--dark);color:#f3ece8;text-align:center;font-size:10px;letter-spacing:.2em;padding:9px}
+.hdr{display:flex;align-items:center;gap:20px;padding:16px clamp(16px,4cqi,48px);border-bottom:1px solid var(--line)}
+.logo{line-height:1}
+.logo b{font-family:"Brush Script MT","Segoe Script",cursive;font-weight:400;font-size:30px;color:var(--accent);display:block}
+.logo small{font-size:8px;letter-spacing:.2em}
+.nav{display:flex;gap:18px;margin:0 auto;font-size:11px;letter-spacing:.14em}
+.nav span.cur{border-bottom:2px solid var(--accent);padding-bottom:3px}
+.icons{display:flex;gap:10px;align-items:center;font-size:16px}
+.badge{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;margin-left:-4px;vertical-align:top}
+.burger{display:none;font-size:20px}
+.pagehead{background:var(--powder);text-align:center;padding:40px 16px 32px}
+.ftr .top{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:24px;padding:32px clamp(16px,4cqi,48px)}
+.ftr .bot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px clamp(16px,4cqi,48px);font-size:11px}
+.ftr .col div{font-size:12px;margin:5px 0;color:var(--muted)}
+/* product card */
+.pc .img{border-radius:0;aspect-ratio:4/5;min-height:0}
+.pc .body{padding:14px}
+.pc .tag{position:absolute;top:8px;left:8px;z-index:2;background:#fff;border-radius:999px;font-size:10px;padding:3px 8px}
+.pc .price{font-weight:600;font-size:13px;margin:6px 0 10px}
+/* allergen panel */
+.overlay{position:relative;background:rgba(59,42,37,.3);min-height:640px;display:flex;justify-content:flex-end}
+.overlay .bg{position:absolute;inset:0;opacity:.35;padding:24px}
+.panel{position:relative;width:420px;max-width:100%;background:#fffbf9;padding:22px;box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+.panel .grab{display:none;width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}
+.allg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:11px}
+.allg .ic{width:40px;height:40px;border-radius:50%;margin:0 auto 4px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:15px}
+.allg .yes .ic{border-color:var(--accent);background:var(--powder)}
+.allg .no{opacity:.45}
+.steps{display:flex;align-items:center;gap:8px;justify-content:center;font-size:12px;margin-top:10px}
+.steps .dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:inline-grid;place-items:center;font-size:11px}
+.steps .on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.steps .bar{width:40px;height:1px;background:var(--line)}
+.cartrow{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.qty{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
+.qty span{padding:4px 10px}
+.sumrow{display:flex;justify-content:space-between;margin:8px 0;font-size:13px}
+.masonry{columns:3;column-gap:14px}
+.masonry .img{break-inside:avoid;margin-bottom:14px}
+.mobbar{display:none}
+details.wf{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:13px}
+.sticker{position:absolute;right:6%;bottom:8%;width:110px;height:110px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;text-align:center;font-size:11px;letter-spacing:.1em;z-index:2;transform:rotate(-12deg)}
+.rel{position:relative}
+.usp{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.usp>div{padding:14px;border-left:1px solid var(--line)}
+.usp>div:first-child{border-left:0}
+.usp .ic{width:38px;height:38px;border:1.5px solid var(--accent);border-radius:10px;margin:0 auto 8px}
+.review{padding:18px;text-align:center}
+.stars{color:#c8957e;letter-spacing:3px}
+.igtile{aspect-ratio:1;min-height:0}
+.igtext{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-family:Georgia,serif;font-size:15px;padding:10px;text-align:center}
+.news{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.emailrow{display:flex}
+.emailrow .in{flex:1;height:42px;background:#f3ece8;border-radius:999px 0 0 999px}
+.emailrow .btn{border-radius:0 999px 999px 0;min-height:42px}
+
+/* ---------- MOBILE (container < 700px) ---------- */
+@container f (max-width: 700px){
+  .nav,.icons .ig{display:none}
+  .burger{display:block}
+  .hdr{justify-content:space-between}
+  .hdr .logo{text-align:center}
+  .g3,.g4,.g2{grid-template-columns:1fr}
+  .g6{grid-template-columns:repeat(2,1fr)}
+  .grid.products{grid-template-columns:1fr 1fr}
+  .split,.aside,.news{grid-template-columns:1fr}
+  .split.imgfirst>.media{order:-1}
+  .usp{grid-template-columns:1fr 1fr}
+  .usp>div{border-left:0;border-top:1px solid var(--line)}
+  .ftr .top{grid-template-columns:1fr;text-align:center}
+  .masonry{columns:2}
+  .sticky{position:static}
+  .hide-m{display:none!important}
+  .show-m{display:block!important}
+  .mobbar{display:flex;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;gap:12px;align-items:center;justify-content:space-between;z-index:5}
+  .overlay{align-items:flex-end;min-height:720px}
+  .panel{width:100%;border-radius:20px 20px 0 0;max-height:85%;overflow:auto}
+  .panel .grab{display:block}
+  .allg{grid-template-columns:repeat(3,1fr)}
+  .cartrow{grid-template-columns:72px 1fr}
+  .cartrow>.qtycol{grid-column:2}
+  .row.stack>*{width:100%}
+  .sticker{width:84px;height:84px;font-size:9px}
+}
+.show-m{display:none}
+@container f (min-width: 701px){ .scroll-x.desk-grid{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible} .scroll-x.desk-grid>*{width:auto!important} }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>Demi · wireframes</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="sizes">
+    <button data-size="desktop" aria-pressed="true">🖥 Desktop</button>
+    <button data-size="mobile" aria-pressed="false">📱 Mobiel</button>
+  </div>
+</div>
+<div class="legend">
+  <span>▨ = foto</span><span><b style="color:var(--accent)">■</b> = framboos (knoppen/accent)</span><span><b style="color:var(--dark)">■</b> = groen (contrast)</span><span>✦ geel = notitie over beweging/gedrag</span>
+</div>
+
+<div class="stage"><div class="frame" id="frame">
+
+<!-- ======================= HOME ======================= -->
+<section class="page" data-page="Home">
+  <div data-chrome="header" data-cur="HOME"></div>
+
+  <div class="wrap split imgfirst">
+    <div>
+      <div class="eyebrow">Met liefde gebakken ♥</div>
+      <div class="h h1">Elk feest verdient<br>iets <i>zoets</i></div>
+      <div style="width:60px;height:2px;background:#c8957e;margin:14px 0"></div>
+      <p>Cakes, brookies &amp; desserts op bestelling.<br>Huisgemaakt, met verse ingrediënten.</p>
+      <div class="row stack"><span class="btn">Bekijk aanbod</span><span class="btn sec">Bestel nu</span></div>
+      <div class="note">Titel verschijnt woord per woord, accentwoord “zoets” schrijft zich in</div>
+    </div>
+    <div class="media rel">
+      <div class="img arch" style="min-height:420px"><span>Sfeerfoto (boogvorm)</span></div>
+      <div class="sticker">OP<br>BESTELLING<br>♥</div>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-top:8px">
+    <div class="usp">
+      <div><div class="ic"></div><div class="label" style="color:var(--ink)">Huisgemaakt</div><div class="line w70" style="margin:6px auto"></div></div>
+      <div><div class="ic"></div><div class="label" style="color:var(--ink)">Verse ingrediënten</div><div class="line w70" style="margin:6px auto"></div></div>
+      <div><div class="ic"></div><div class="label" style="color:var(--ink)">Op maat</div><div class="line w70" style="margin:6px auto"></div></div>
+      <div><div class="ic"></div><div class="label" style="color:var(--ink)">Afhalen / levering</div><div class="line w70" style="margin:6px auto"></div></div>
+    </div>
+  </div>
+
+  <div class="wrap powder center">
+    <div class="bow">🎀</div>
+    <div class="eyebrow">Uit het aanbod</div>
+    <div class="h h2">Onze <i>favorieten</i></div>
+    <div class="scroll-x desk-grid" style="margin-top:18px;text-align:left" data-products="4" data-mobile-w="78%"></div>
+    <div class="note">Mobiel: swipe-carrousel · Desktop: 4 kaarten verschijnen na elkaar bij scrollen</div><br>
+    <span class="btn sec">Volledig aanbod</span>
+  </div>
+
+  <div class="split imgfirst" style="gap:0">
+    <div class="media"><div class="img" style="border-radius:0;min-height:360px"><span>Foto Demi aan het werk</span></div></div>
+    <div class="wrap">
+      <div class="eyebrow">Over mij</div>
+      <div class="h h2">Meer dan taart, <i>een moment</i></div>
+      <div class="line w90"></div><div class="line w80"></div><div class="line w60"></div>
+      <div class="bow" style="margin-left:0">🎀</div>
+      <span class="btn">Meer over mij</span>
+    </div>
+  </div>
+
+  <div class="wrap center">
+    <div class="eyebrow">Zo eenvoudig</div>
+    <div class="h h2">Hoe werkt <i>bestellen</i>?</div>
+    <div class="grid g3" style="margin-top:18px;text-align:left">
+      <div class="glass"><div class="h h3">1 · Kies</div><div class="line w90"></div><div class="line w60"></div></div>
+      <div class="glass"><div class="h h3">2 · Bestel</div><div class="line w90"></div><div class="line w60"></div></div>
+      <div class="glass"><div class="h h3">3 · Geniet</div><div class="line w90"></div><div class="line w60"></div></div>
+    </div>
+  </div>
+
+  <div class="wrap powder center">
+    <div class="eyebrow">Wat klanten zeggen</div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card review"><div class="stars">★★★★★</div><div class="h h3" style="font-style:italic">“…”</div><div class="label">— Naam</div></div>
+      <div class="card review hide-m"><div class="stars">★★★★★</div><div class="h h3" style="font-style:italic">“…”</div><div class="label">— Naam</div></div>
+      <div class="card review hide-m"><div class="stars">★★★★★</div><div class="h h3" style="font-style:italic">“…”</div><div class="label">— Naam</div></div>
+    </div>
+    <div style="margin-top:10px;color:var(--accent)">● ○ ○</div>
+  </div>
+
+  <div data-chrome="instagram"></div>
+  <div data-chrome="newsletter"></div>
+  <div data-chrome="footer"></div>
+</section>
+
+<!-- ======================= AANBOD ======================= -->
+<section class="page" data-page="Aanbod">
+  <div data-chrome="header" data-cur="AANBOD"></div>
+  <div class="pagehead">
+    <div class="eyebrow">Aanbod</div>
+    <div class="h h1">Onze <i>lekkernijen</i></div>
+    <div class="line w40" style="margin:10px auto"></div>
+    <div class="bow">🎀</div>
+  </div>
+  <div class="wrap" style="padding-top:16px;padding-bottom:12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:3">
+    <div class="scroll-x">
+      <span class="chip on">Alles</span><span class="chip">Cakes</span><span class="chip">Brookies</span><span class="chip">Cupcakes</span><span class="chip">Taarten</span><span class="chip">Overige</span>
+      <span style="width:1px;background:var(--line)"></span>
+      <span class="chip">🌱 Vegan</span><span class="chip">Glutenvrij</span>
+    </div>
+    <div class="note">Filterbalk blijft plakken onder de header. Bij filteren schuiven kaarten vloeiend naar hun nieuwe plek.</div>
+  </div>
+  <div class="wrap">
+    <div class="grid g3 products" data-products="6"></div>
+  </div>
+  <div class="wrap" style="padding-top:0">
+    <div class="glass split" style="gap:16px">
+      <div><div class="h h2">Iets anders in <i>gedachten</i>?</div><p>Ik maak ook desserts op maat voor jouw gelegenheid.</p></div>
+      <div style="text-align:right"><span class="btn">Contacteer me</span></div>
+    </div>
+  </div>
+  <div data-chrome="cta"></div>
+  <div data-chrome="footer"></div>
+</section>
+
+<!-- ======================= GALERIJ ======================= -->
+<section class="page" data-page="Galerij">
+  <div data-chrome="header" data-cur="GALERIJ"></div>
+  <div class="pagehead">
+    <div class="eyebrow">Galerij</div>
+    <div class="h h1">Een <i>greep</i> uit mijn werk</div>
+  </div>
+  <div class="wrap" style="padding-bottom:0">
+    <div class="scroll-x"><span class="chip on">Alles</span><span class="chip">Verjaardag</span><span class="chip">Huwelijk</span><span class="chip">Babyshower</span><span class="chip">Brookies</span><span class="chip">Seizoen</span></div>
+  </div>
+  <div class="wrap">
+    <div class="masonry" id="masonry"></div>
+    <div class="note">Foto’s faden in met lichte zoom. Klik → lightbox met pijlen/swipe en teller “3 / 24”.</div>
+  </div>
+  <div class="wrap powder">
+    <div class="label" style="margin-bottom:10px">Lightbox (open toestand)</div>
+    <div style="background:rgba(59,42,37,.85);border-radius:12px;padding:20px;color:#fff">
+      <div class="row" style="justify-content:space-between"><span>3 / 24</span><span>✕</span></div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:10px"><span style="font-size:22px">‹</span><div class="img" style="flex:1;min-height:260px"><span>Grote foto</span></div><span style="font-size:22px">›</span></div>
+      <div class="center h h3" style="font-style:italic;margin-top:10px">Bijschrift van de taart</div>
+    </div>
+  </div>
+  <div data-chrome="instagram"></div>
+  <div data-chrome="footer"></div>
+</section>
+
+<!-- ======================= BESTELLEN ======================= -->
+<section class="page" data-page="Bestellen">
+  <div data-chrome="header" data-cur="BESTELLEN"></div>
+  <div class="pagehead" style="padding-bottom:22px">
+    <div class="h h1">Bestellen</div>
+    <div class="steps"><span class="on"><span class="dot">✓</span> Mandje</span><span class="bar"></span><span class="on"><span class="dot">2</span> Gegevens</span><span class="bar"></span><span><span class="dot">3</span> Bevestiging</span></div>
+  </div>
+  <div class="wrap aside">
+    <div>
+      <details class="wf show-m" open><summary><b>Toon je bestelling – € 56</b></summary><div class="line w80"></div><div class="line w60"></div></details>
+      <div class="label">Jouw gegevens</div>
+      <div class="grid g2" style="gap:0 14px">
+        <div class="field"><div class="label">Naam *</div><div class="in"></div></div>
+        <div class="field"><div class="label">Telefoon *</div><div class="in"></div></div>
+      </div>
+      <div class="field"><div class="label">E-mail *</div><div class="in"></div></div>
+      <div class="label" style="margin-top:18px">Afhalen of leveren</div>
+      <div class="choice" style="margin-top:8px"><div class="on">✓ Afhalen</div><div>Leveren</div></div>
+      <div class="note">Adresvelden schuiven open als “Leveren” gekozen wordt</div>
+      <div class="grid g2" style="gap:0 14px">
+        <div class="field"><div class="label">Gewenste datum * (min. 3 dagen)</div><div class="in"></div></div>
+        <div class="field"><div class="label">Tijdslot</div><div class="in"></div></div>
+      </div>
+      <div class="label" style="margin-top:18px">Gelegenheid &amp; wensen</div>
+      <div class="grid g2" style="gap:0 14px">
+        <div class="field"><div class="label">Gelegenheid</div><div class="in"></div></div>
+        <div class="field"><div class="label">Tekst op de taart</div><div class="in"></div></div>
+      </div>
+      <div class="field"><div class="label">Allergieën / opmerkingen</div><div class="in ta"></div></div>
+      <div style="font-size:13px;margin:12px 0">☐ Ik ga akkoord met de voorwaarden *</div>
+      <span class="btn full">Verstuur bestelling</span>
+    </div>
+    <div class="glass sticky hide-m">
+      <div class="label">Je bestelling</div>
+      <div class="cartrow" style="grid-template-columns:56px 1fr"><div class="img" style="min-height:56px"></div><div><div class="line w80"></div><div class="line w40"></div></div></div>
+      <div class="cartrow" style="grid-template-columns:56px 1fr"><div class="img" style="min-height:56px"></div><div><div class="line w70"></div><div class="line w40"></div></div></div>
+      <div class="sumrow"><b>Totaal</b><b>€ 56</b></div>
+    </div>
+  </div>
+  <div class="wrap" style="padding-top:0">
+    <div class="glass">
+      <div class="h h3">Hoe gaat het verder?</div>
+      <div class="grid g3" style="margin-top:8px"><div>① Bevestiging per mail</div><div>② Betaling</div><div>③ Afhalen of levering</div></div>
+    </div>
+  </div>
+  <div class="wrap powder center">
+    <div class="label">Stap 3 – Bevestiging (na versturen)</div>
+    <div style="font-size:44px;margin:10px 0">🎀</div>
+    <div class="h h2">Bedankt! Je bestelling is <i>goed ontvangen</i></div>
+    <div class="line w50" style="margin:10px auto"></div>
+    <span class="btn sec">Terug naar home</span>
+    <div><div class="note">Strikje knoopt zichzelf dicht, confetti-lijntjes</div></div>
+  </div>
+  <div data-chrome="footer"></div>
+</section>
+
+<!-- ======================= WINKELMANDJE ======================= -->
+<section class="page" data-page="Winkelmandje">
+  <div data-chrome="header" data-cur=""></div>
+  <div class="wrap" style="padding-bottom:0"><div class="h h1">Je <i>mandje</i></div></div>
+  <div class="wrap aside">
+    <div>
+      <div class="cartrow"><div class="img" style="min-height:96px"><span>foto</span></div><div><div class="h h3">Framboos-pistache cake</div><div class="label">8–10 pers. · € 32</div></div><div class="qtycol"><span class="qty"><span>−</span><span>1</span><span>+</span></span><div style="font-size:12px;color:var(--muted);margin-top:6px">Verwijderen</div></div></div>
+      <div class="cartrow"><div class="img" style="min-height:96px"><span>foto</span></div><div><div class="h h3">Brookies (doos van 6)</div><div class="label">€ 24</div></div><div class="qtycol"><span class="qty"><span>−</span><span>1</span><span>+</span></span><div style="font-size:12px;color:var(--muted);margin-top:6px">Verwijderen</div></div></div>
+      <div class="note">Verwijderen: rij klapt zacht dicht · aantal-cijfer rolt bij wijzigen</div>
+      <div class="field"><div class="label">Opmerking bij je bestelling</div><div class="in ta"></div></div>
+    </div>
+    <div class="glass sticky hide-m">
+      <div class="label">Overzicht</div>
+      <div class="sumrow"><span>Subtotaal</span><span>€ 56</span></div>
+      <div class="sumrow"><span>Levering</span><span>n.t.b.</span></div>
+      <hr style="border:0;border-top:1px solid var(--line)">
+      <div class="sumrow"><b>Totaal</b><b>€ 56</b></div>
+      <span class="btn full">Verder naar bestellen →</span>
+      <p style="font-size:12px;color:var(--muted)">ⓘ Betalen gebeurt na bevestiging</p>
+    </div>
+  </div>
+  <div class="mobbar"><div><div class="label">Totaal</div><b>€ 56</b></div><span class="btn">Bestellen →</span></div>
+  <div class="wrap powder center">
+    <div class="label">Lege toestand</div>
+    <div style="font-size:40px;margin:8px">🎀</div>
+    <div class="h h2">Je mandje is nog <i>leeg</i></div>
+    <span class="btn">Bekijk het aanbod</span>
+  </div>
+  <div data-chrome="footer"></div>
+</section>
+
+<!-- ======================= OVER MIJ ======================= -->
+<section class="page" data-page="Over mij">
+  <div data-chrome="header" data-cur="OVER MIJ"></div>
+  <div class="wrap split imgfirst">
+    <div class="media"><div class="img arch" style="min-height:440px;max-width:380px;margin:auto"><span>Portret Demi</span></div></div>
+    <div>
+      <div class="eyebrow">Over mij</div>
+      <div class="h h1">Hallo, ik ben <i>Demi</i></div>
+      <div class="h h3" style="font-style:italic;color:var(--muted)">Cursieve intro-zin…</div>
+      <div class="line w90"></div><div class="line w90"></div><div class="line w70"></div>
+      <div style="font-family:'Brush Script MT','Segoe Script',cursive;font-size:30px;color:var(--accent);margin-top:14px">Demi</div>
+      <div class="note">Handtekening schrijft zichzelf bij in beeld komen</div>
+    </div>
+  </div>
+  <div class="bow">🎀</div>
+  <div class="wrap split">
+    <div><div class="h h2">Mijn <i>verhaal</i></div><div class="line w90"></div><div class="line w90"></div><div class="line w80"></div><div class="line w90"></div><div class="line w60"></div></div>
+    <div class="img" style="min-height:280px"><span>Foto keuken / werkplek</span></div>
+  </div>
+  <div class="wrap powder">
+    <div class="grid g3">
+      <div class="glass center"><div class="h h3">Huisgemaakt</div><div class="line w80" style="margin:auto"></div></div>
+      <div class="glass center"><div class="h h3">Verse ingrediënten</div><div class="line w80" style="margin:auto"></div></div>
+      <div class="glass center"><div class="h h3">Persoonlijk</div><div class="line w80" style="margin:auto"></div></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="scroll-x desk-grid"><div class="img" style="min-height:200px;width:70%"><span>Bakproces 1</span></div><div class="img" style="min-height:200px;width:70%"><span>Bakproces 2</span></div><div class="img" style="min-height:200px;width:70%"><span>Bakproces 3</span></div><div class="img" style="min-height:200px;width:70%"><span>Bakproces 4</span></div></div>
+    <div class="note">Fotostrook schuift licht mee met scrollen (parallax)</div>
+  </div>
+  <div data-chrome="cta"></div>
+  <div data-chrome="footer"></div>
+</section>
+
+<!-- ======================= CONTACT ======================= -->
+<section class="page" data-page="Contact">
+  <div data-chrome="header" data-cur="CONTACT"></div>
+  <div class="pagehead">
+    <div class="eyebrow">Contact</div>
+    <div class="h h1">Heb je een <i>vraag</i>?</div>
+  </div>
+  <div class="wrap split" style="align-items:start">
+    <div class="glass">
+      <div class="grid g2" style="gap:0 14px">
+        <div class="field"><div class="label">Naam *</div><div class="in"></div></div>
+        <div class="field"><div class="label">E-mail *</div><div class="in"></div></div>
+      </div>
+      <div class="field"><div class="label">Onderwerp (aanbod · allergieën · op maat · andere)</div><div class="in"></div></div>
+      <div class="field"><div class="label">Bericht *</div><div class="in ta"></div></div>
+      <span class="btn">Verstuur</span>
+    </div>
+    <div class="media">
+      <div class="h h3">Contactgegevens</div>
+      <p>✉ e-mail<br>☎ telefoon<br>📍 regio / afhaaladres<br>🕒 afhaalmomenten</p>
+      <span class="btn sec">Stuur me een DM op Instagram</span>
+      <div class="h h3" style="margin-top:22px">Veelgestelde vragen</div>
+      <details class="wf"><summary>Hoe lang op voorhand bestellen?</summary></details>
+      <details class="wf"><summary>Leveren jullie ook?</summary></details>
+      <details class="wf"><summary>Kan ik allergieën doorgeven?</summary></details>
+    </div>
+  </div>
+  <div class="wrap" style="padding-top:0"><div class="note">Mobiel: contactgegevens staan eerst (klikbaar bellen/mailen), dan formulier, dan FAQ</div></div>
+  <div data-chrome="footer"></div>
+</section>
+
+<!-- ======================= ALLERGENEN-PANEEL ======================= -->
+<section class="page" data-page="Allergenen-paneel">
+  <div data-chrome="header" data-cur="AANBOD"></div>
+  <div class="overlay">
+    <div class="bg"><div class="grid g3 products" data-products="3"></div></div>
+    <div class="panel">
+      <div class="grab"></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="h h2" style="margin:0">Framboos-pistache cake</div><span style="font-size:18px">✕</span></div>
+      <div class="bow">🎀</div>
+      <div class="label">Ingrediënten</div>
+      <p style="font-size:13px">Bloem (<b>tarwe</b>), <b>boter</b>, suiker, <b>eieren</b>, <b>pistache</b>, frambozen, <b>room</b>, vanille.</p>
+      <div class="label" style="margin:12px 0 8px">Bevat</div>
+      <div class="allg">
+        <div class="yes"><div class="ic">🌾</div>Gluten</div><div class="yes"><div class="ic">🥚</div>Eieren</div><div class="yes"><div class="ic">🥛</div>Melk</div><div class="yes"><div class="ic">🌰</div>Noten</div>
+      </div>
+      <div class="label" style="margin:14px 0 8px">Bevat niet</div>
+      <div class="allg">
+        <div class="no"><div class="ic">🦐</div>Schaaldieren</div><div class="no"><div class="ic">🐟</div>Vis</div><div class="no"><div class="ic">🥜</div>Pinda’s</div><div class="no"><div class="ic">🫘</div>Soja</div><div class="no"><div class="ic">🥬</div>Selderij</div><div class="no"><div class="ic">🟡</div>Mosterd</div><div class="no"><div class="ic">⚪</div>Sesam</div><div class="no"><div class="ic">🍷</div>Sulfiet</div><div class="no"><div class="ic">🌼</div>Lupine</div><div class="no"><div class="ic">🐚</div>Weekdieren</div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:14px">ⓘ Kan sporen bevatten van: … Alles wordt gemaakt in een keuken waar ook noten en gluten gebruikt worden.</p>
+      <a style="color:var(--accent);font-size:13px">Stel een vraag →</a>
+      <div><div class="note">Desktop: schuift van rechts in · Mobiel: schuift van onder op (bottom sheet) · Esc / klik ernaast sluit</div></div>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<!-- ======================= shared templates ======================= -->
+<template id="t-header">
+  <div class="annbar">BESTEL MINSTENS 3 DAGEN OP VOORHAND ♥</div>
+  <div class="hdr">
+    <span class="burger">☰</span>
+    <div class="logo"><b>Demi</b><small>TAARTEN &amp; DESSERTS</small></div>
+    <div class="nav"><span>HOME</span><span>AANBOD</span><span>GALERIJ</span><span>BESTELLEN</span><span>OVER MIJ</span><span>CONTACT</span></div>
+    <div class="icons"><span class="ig">◎</span><span>🛒<span class="badge">2</span></span></div>
+  </div>
+</template>
+<template id="t-instagram">
+  <div class="wrap center">
+    <div class="eyebrow">Volg mijn baksels</div>
+    <div class="h h3" style="font-style:italic">@demi.taarten</div>
+    <div class="grid g6" style="gap:10px;margin:16px 0">
+      <div class="img igtile"><span>post</span></div>
+      <div class="igtext powder">Op bestelling, met liefde gebakken 🎀</div>
+      <div class="img igtile"><span>post</span></div>
+      <div class="img igtile"><span>post</span></div>
+      <div class="igtext darkband">Elk feest iets zoets ♥</div>
+      <div class="img igtile"><span>post</span></div>
+    </div>
+    <span class="btn sec">◎ Volg mij op Instagram</span>
+    <div><div class="note">Hover: foto zoomt licht + roze laag met Instagram-icoon</div></div>
+  </div>
+</template>
+<template id="t-newsletter">
+  <div class="wrap darkband news">
+    <div><div class="h h2" style="letter-spacing:.06em">ZOETE UPDATES</div><div style="font-size:12px;opacity:.8">Nieuwe smaken · seizoensspecials · acties</div></div>
+    <div class="emailrow"><div class="in"></div><span class="btn">Inschrijven</span></div>
+  </div>
+</template>
+<template id="t-cta">
+  <div class="wrap darkband news">
+    <div class="h h2">Iets speciaals in <i style="color:#e3a9b0">gedachten</i>?</div>
+    <div style="text-align:right"><span class="btn" style="background:#fbf4f1;color:var(--dark)">Bestel op maat</span></div>
+  </div>
+</template>
+<template id="t-footer">
+  <footer class="ftr">
+    <div class="top powder">
+      <div><div class="logo"><b>Demi</b><small>TAARTEN &amp; DESSERTS</small></div><div style="margin:6px 0">🎀</div><div class="h" style="font-style:italic;font-size:14px">“Op bestelling, met liefde gebakken”</div></div>
+      <div class="col"><div class="label">Navigatie</div><div>Aanbod</div><div>Galerij</div><div>Over mij</div></div>
+      <div class="col"><div class="label">Info</div><div>Bestellen</div><div>Allergenen</div><div>Contact</div></div>
+      <div class="col"><div class="label">Volg mij</div><div>◎ Instagram</div></div>
+    </div>
+    <div class="bot darkband"><span>© 2026 Demi-taarten</span><span>Privacy · Algemene voorwaarden</span></div>
+  </footer>
+</template>
+<template id="t-product">
+  <div class="card pc">
+    <div class="rel"><span class="tag">Bestseller</span><div class="img"><span>Productfoto 4:5</span></div></div>
+    <div class="body">
+      <div class="label">Cakes</div>
+      <div class="h h3">Naam van het dessert</div>
+      <div class="line w90"></div><div class="line w60"></div>
+      <div class="price">vanaf € 32 · 8–10 pers.</div>
+      <div class="row" style="gap:6px"><span class="btn sec sm">ⓘ Allergenen</span><span class="btn sm">+ Mandje</span></div>
+    </div>
+  </div>
+</template>
+
+<script>
+(function(){
+  const frame = document.getElementById('frame');
+  const pages = [...document.querySelectorAll('section.page')];
+  const tabs = document.getElementById('tabs');
+  const tpl = id => document.getElementById('t-'+id).content.cloneNode(true);
+
+  // fill shared chrome
+  document.querySelectorAll('[data-chrome]').forEach(el=>{
+    el.appendChild(tpl(el.dataset.chrome));
+    const cur = el.dataset.cur;
+    if (cur!==undefined) el.querySelectorAll('.nav span').forEach(s=>{ if(s.textContent===cur) s.classList.add('cur'); });
+  });
+  // product cards
+  document.querySelectorAll('[data-products]').forEach(el=>{
+    const n = +el.dataset.products;
+    for(let i=0;i<n;i++){
+      const c = tpl('product');
+      const card = c.querySelector('.card');
+      if (i>0) c.querySelector('.tag').remove();
+      if (el.dataset.mobileW) card.style.width = el.dataset.mobileW;
+      el.appendChild(c);
+    }
+  });
+  // masonry
+  const m = document.getElementById('masonry');
+  [260,180,320,220,280,190,300,240,200].forEach((h,i)=>{
+    const d=document.createElement('div'); d.className='img'; d.style.minHeight=h+'px';
+    d.innerHTML='<span>Foto '+(i+1)+'</span>'; m.appendChild(d);
+  });
+
+  // tabs
+  function show(name){
+    pages.forEach(p=>p.classList.toggle('on', p.dataset.page===name));
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.textContent===name));
+    try{ localStorage.setItem('wf-page', name); }catch(e){}
+    window.scrollTo({top:0});
+  }
+  pages.forEach(p=>{
+    const b=document.createElement('button'); b.textContent=p.dataset.page;
+    b.onclick=()=>show(p.dataset.page); tabs.appendChild(b);
+  });
+  let start='Home'; try{ start = localStorage.getItem('wf-page') || 'Home'; }catch(e){}
+  show(pages.some(p=>p.dataset.page===start)?start:'Home');
+
+  // size toggle
+  document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{
+    frame.classList.toggle('mobile', b.dataset.size==='mobile');
+    document.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  });
+})();
+</script>
+</body>
+</html>

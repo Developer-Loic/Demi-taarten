@@ -1,0 +1,523 @@
+/* ==========================================================================
+   Basisstijlen – Demi-taarten (mobiel-eerst)
+   ========================================================================== */
+@import "./tokens.css";
+@import "./formulieren.css";
+@import "./beweging.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Hoogtes van de sticky header (S05). De header gebruikt deze variabelen;
+   scroll-padding-top houdt ankerdoelen (en <main> na de skiplink) eronder. */
+:root {
+  --header-h: 64px;
+  --header-h-compact: 56px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 96px;
+    --header-h-compact: 68px;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* B1 (S05): ankerdoelen niet onder de sticky header laten vallen.
+     Volle hoogte + 16px lucht: vlak bij de top (scrollY ≤ 80px) is de header
+     nog niet compact, dus de compacte hoogte alleen is niet genoeg. */
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- Koppen ------------------------------------------------------------ */
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--ff-heading);
+  font-weight: 500;
+  color: var(--c-text);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0 0 var(--sp-4);
+}
+
+/* Hero-/displaytitel */
+.display {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: var(--lh-display);
+}
+
+/* Script-accent: max. 1–3 woorden, nooit lopende tekst */
+.script {
+  font-family: var(--ff-script);
+  font-size: var(--fs-script);
+  font-weight: 400;
+  font-style: normal;
+  color: var(--c-accent);
+  line-height: 1;
+}
+
+/* Cursieve intro/ondertitel */
+.lead {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-lead);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Labels, eyebrows, navigatie-stijl */
+.label,
+.eyebrow {
+  font-family: var(--ff-body);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  line-height: 1.4;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: var(--sp-3);
+  color: var(--c-accent);
+}
+
+.small {
+  font-size: var(--fs-small);
+}
+
+.muted {
+  color: var(--c-text-muted);
+}
+
+/* ---- Links & focus ----------------------------------------------------- */
+a {
+  color: var(--c-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  color: var(--c-accent-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-kleur, var(--c-accent));
+  outline-offset: 3px;
+}
+
+/* Op patisseriegroen: lichtroze focus-outline (design.md §6.3) */
+.op-groen {
+  --focus-kleur: var(--c-rose-deco);
+}
+
+/* ---- Containers -------------------------------------------------------- */
+.container,
+.container--narrow {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+.container {
+  max-width: var(--container-max);
+}
+
+.container--narrow {
+  max-width: var(--container-narrow);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --container-pad: 40px;
+  }
+}
+
+/* Lopende tekst: max. ~65 tekens per regel */
+.prose p,
+.container--narrow p {
+  max-width: 65ch;
+}
+
+/* ---- Glas-effect (§4) – fallback zonder backdrop-filter = effen surface -- */
+.glass {
+  background: var(--c-surface);
+  border: 1px solid rgba(255, 255, 255, .6);
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .glass {
+    background: rgba(255, 251, 249, .72);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* ---- Hulpklassen ------------------------------------------------------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Paginastructuur (S04) --------------------------------------------- */
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* main krijgt focus via de skiplink; geen kader rond de hele inhoud */
+main:focus {
+  outline: none;
+}
+
+/* Skiplink: onzichtbaar tot hij focus krijgt (eerste Tab) */
+.skiplink {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  z-index: 100;
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-accent);
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--sp-4)));
+}
+
+.skiplink:focus,
+.skiplink:focus-visible {
+  transform: none;
+  box-shadow: var(--sh-3);
+}
+
+/* ---- Icoonknop (design.md §6.3): cirkel 44×44, hover poederroze ---------- */
+.icoonknop {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--dur-sm) var(--ease-out), color var(--dur-sm) var(--ease-out);
+}
+
+.icoonknop:hover {
+  background: var(--c-powder);
+  color: var(--c-text);
+}
+
+/* ---- Knoppen (S08, design.md §6.3) --------------------------------------
+   Pil, Jost 500 14px kapitalen, padding 14px 28px, min-hoogte 48px.
+   Werkt op <a> én <button>; zie src/components/Knop.astro.            */
+.knop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: 14px 28px;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-family: var(--ff-body);
+  font-size: 0.875rem; /* 14px */
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-sm) var(--ease-out),
+    border-color var(--dur-sm) var(--ease-out),
+    color var(--dur-sm) var(--ease-out),
+    transform var(--dur-sm) var(--ease-out),
+    box-shadow var(--dur-sm) var(--ease-out);
+}
+
+.knop .icoon {
+  flex: none;
+}
+
+/* S37: pijltjes in knoppen schuiven 4px naar rechts */
+.knop .icoon--pijl-rechts {
+  transition: transform var(--dur-sm) var(--ease-out);
+}
+
+.knop:hover .icoon--pijl-rechts,
+.knop:focus-visible .icoon--pijl-rechts {
+  transform: translateX(4px);
+}
+
+.knop--primair {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-on-dark);
+}
+
+.knop--primair:hover {
+  background: var(--c-accent-hover);
+  border-color: var(--c-accent-hover);
+  color: var(--c-on-dark);
+}
+
+.knop--secundair {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+
+/* S37: de achtergrond vult zich van links naar rechts met framboos; de tekst
+   wordt crème (de kleur wisselt mee, zodat ze leesbaar blijft). */
+.knop--secundair::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 300ms var(--ease-out);
+}
+
+.knop--secundair:hover,
+.knop--secundair:focus-visible {
+  border-color: var(--c-accent);
+  color: var(--c-on-dark);
+}
+
+.knop--secundair:hover::before,
+.knop--secundair:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* S37: primaire knop tilt licht op; indrukken krimpt kort */
+@media (hover: hover) {
+  .knop--primair:hover,
+  .knop--primair:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--sh-2);
+  }
+}
+
+.knop--primair:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-xs);
+}
+
+/* Beperkte beweging (S41/S42) */
+html.minder-beweging .knop,
+html.minder-beweging .knop--secundair::before,
+html.minder-beweging .knop .icoon--pijl-rechts {
+  transition-property: background-color, border-color, color, opacity;
+}
+
+html.minder-beweging .knop--primair:hover,
+html.minder-beweging .knop--primair:focus-visible,
+html.minder-beweging .knop--primair:active,
+html.minder-beweging .knop:hover .icoon--pijl-rechts,
+html.minder-beweging .knop:focus-visible .icoon--pijl-rechts {
+  transform: none;
+}
+
+/* Geen schuivende vulling: meteen framboos */
+html.minder-beweging .knop--secundair::before {
+  transform-origin: center;
+}
+
+.knop--donker {
+  background: var(--c-green);
+  border-color: var(--c-green);
+  color: var(--c-on-dark);
+}
+
+.knop--donker:hover {
+  background: color-mix(in srgb, var(--c-green) 85%, var(--c-on-dark));
+  border-color: color-mix(in srgb, var(--c-green) 85%, var(--c-on-dark));
+  color: var(--c-on-dark);
+}
+
+.knop--donker-omgekeerd {
+  background: var(--c-on-dark);
+  border-color: var(--c-on-dark);
+  color: var(--c-green);
+}
+
+.knop--donker-omgekeerd:hover {
+  background: var(--c-powder);
+  border-color: var(--c-powder);
+  color: var(--c-green);
+}
+
+/* Klein (bv. allergenen-knop): smaller en kleinere tekst, maar even hoog
+   (48px) zodat het klikvlak ruim boven 44px blijft */
+.knop--klein {
+  padding: 10px 18px;
+  font-size: 0.8125rem; /* 13px */
+}
+
+.knop--vol {
+  width: 100%;
+}
+
+/* Uitgeschakeld: nude, cacao, geen hover en geen klikken */
+.knop:disabled,
+.knop[aria-disabled='true'] {
+  background: var(--c-nude);
+  border-color: var(--c-nude);
+  color: var(--c-text-muted);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Tekstlink in lopende tekst: framboos, 1px onderlijn, offset 4px */
+.tekstlink {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color var(--dur-sm) var(--ease-out),
+    text-decoration-color var(--dur-sm) var(--ease-out);
+}
+
+.tekstlink:hover,
+.tekstlink:focus-visible {
+  color: var(--c-accent-hover);
+  /* S37: de onderlijn wordt dikker */
+  text-decoration-thickness: 2px;
+}
+
+/* Raster met productkaarten (S09, design.md §6.4):
+   1 kolom (<480px), 2 kolommen (≥480px), 3 kolommen (≥1024px) */
+.productraster {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 480px) {
+  .productraster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .productraster {
+    gap: var(--sp-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .productraster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-6);
+  }
+}
+
+/* Vlak met bloemtakken in de hoeken (S08): takken blijven binnen het vlak */
+.bloemtak-vlak {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Voorlopige inhoud van pagina's die nog gebouwd worden (S04) */
+.pagina-voorlopig {
+  padding-block: var(--sp-8);
+}
+
+.pagina-voorlopig p {
+  max-width: 65ch;
+}
+
+/* Geen scrollen van de pagina achter een open modale dialog (S10).
+   Een dialog die aan het sluiten is (animatie, S39) telt niet meer mee. */
+html:has(dialog[open]:modal:not(.is-sluiten)) {
+  overflow: hidden;
+}
+
+/* Doel van "Terug naar boven" (S40): onzichtbaar, enkel een focuspunt */
+.paginatop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.paginatop:focus {
+  outline: none;
+}

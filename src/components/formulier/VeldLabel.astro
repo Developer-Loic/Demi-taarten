@@ -1,0 +1,27 @@
+---
+/**
+ * Label van een veld (S13). Als `for` ontbreekt, wordt het een <legend>
+ * (voor een fieldset, zoals bij keuzekaartjes).
+ * Verplicht: zichtbaar "*" (aria-hidden) + "(verplicht)" voor schermlezers.
+ */
+interface Props {
+  tekst: string;
+  for?: string;
+  verplicht?: boolean;
+  als?: 'label' | 'legend';
+}
+
+const { tekst, for: voor, verplicht = false, als = 'label' } = Astro.props;
+const Tag = als;
+---
+
+<Tag class="veld__label" for={als === 'label' ? voor : undefined}
+  >{tekst}{
+    verplicht && (
+      <>
+        <span class="veld__verplicht" aria-hidden="true">*</span>
+        <span class="visually-hidden"> (verplicht)</span>
+      </>
+    )
+  }</Tag
+>

@@ -1,0 +1,256 @@
+---
+/**
+ * Nieuwsbrief-band (design.md §6.10, S12): groen vlak met titel
+ * "ZOETE UPDATES", korte tekst en een e-mailveld met knop "Inschrijven".
+ * Validatie en versturen (S16) met de formulierhulp en de verstuur-hulpfunctie
+ * uit S13; de uitkomst komt in het aria-live-gebied.
+ */
+import Bloemtak from './Bloemtak.astro';
+import Knop from './Knop.astro';
+
+interface Props {
+  titel?: string;
+  tekst?: string;
+  kopNiveau?: 2 | 3;
+  /** Voorvoegsel voor de id's (uniek per pagina). */
+  id?: string;
+  class?: string;
+}
+
+const {
+  titel = 'Zoete updates',
+  tekst = 'Nieuwe smaken · seizoensspecials · acties',
+  kopNiveau = 2,
+  id = 'nieuwsbrief',
+  class: klasse,
+} = Astro.props;
+
+const Kop = `h${kopNiveau}` as 'h2' | 'h3';
+---
+
+<section
+  class:list={['nieuwsbrief', 'op-groen', 'bloemtak-vlak', klasse]}
+  aria-labelledby={`${id}-titel`}
+  data-nieuwsbrief-band
+>
+  <Bloemtak hoek="linksboven" grootte={150} />
+  <Bloemtak hoek="rechtsonder" grootte={150} />
+  <div class="container nieuwsbrief__binnen">
+    <div class="nieuwsbrief__tekst">
+      <Kop class="nieuwsbrief__titel" id={`${id}-titel`}>{titel}</Kop>
+      <p class="nieuwsbrief__intro">{tekst}</p>
+    </div>
+
+    <form class="nieuwsbrief__form" data-nieuwsbrief-form>
+      <div class="nieuwsbrief__veldkader" data-veld data-fout-id={`${id}-email-fout`}>
+        <div class="nieuwsbrief__rij">
+          <label class="visually-hidden" for={`${id}-email`}>E-mailadres</label>
+          <input
+            class="nieuwsbrief__veld"
+            id={`${id}-email`}
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="Je e-mailadres"
+            data-fout-leeg="Vul je e-mailadres in."
+            required
+          />
+          <Knop type="submit" class="nieuwsbrief__knop">Inschrijven</Knop>
+        </div>
+      </div>
+      <p class="nieuwsbrief__melding" aria-live="polite" data-nieuwsbrief-melding></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  // S16: validatie (S13) en versturen via de gedeelde verstuur-hulpfunctie.
+  // Ongeldig: foutmelding onder het veld (aria-describedby), er wordt niets verstuurd.
+  // Geldig: versturen; de uitkomst verschijnt in het aria-live-gebied.
+  import { koppelValidatie } from '../scripts/formulier';
+  import { verstuurFormulier } from '../scripts/verstuur-formulier';
+  import { opElkePagina } from '../scripts/pagina';
+
+  // Ook na een paginaovergang (S33): opnieuw opstarten op de nieuwe pagina.
+  opElkePagina((signal) => {
+    const BEDANKT = 'Bedankt! Je bent ingeschreven.';
+    const MISLUKT = 'Er ging iets mis, probeer het later opnieuw.';
+
+    document.querySelectorAll<HTMLFormElement>('[data-nieuwsbrief-form]').forEach((form) => {
+      const melding = form.querySelector<HTMLElement>('[data-nieuwsbrief-melding]')!;
+      const veld = form.querySelector<HTMLInputElement>('input[name="email"]')!;
+      let bezig = false;
+
+      koppelValidatie(form, {
+        bijGeldig: async () => {
+          if (bezig) return;
+          bezig = true;
+          form.setAttribute('aria-busy', 'true');
+          melding.textContent = '';
+          melding.removeAttribute('data-status');
+          // Eindpunt uit de site-instellingen; `window.demiFormulierEindpunt` kan het
+          // overschrijven (enkel bedoeld voor de tests, met page.route).
+          const testEindpunt = (window as { demiFormulierEindpunt?: string }).demiFormulierEindpunt;
+          const resultaat = await verstuurFormulier(
+            'nieuwsbrief',
+            { email: veld.value.trim() },
+            testEindpunt ? { eindpunt: testEindpunt } : {},
+          );
+          if (resultaat.ok) {
+            melding.textContent = BEDANKT;
+            melding.dataset.status = 'ok';
+            form.reset();
+          } else {
+            melding.textContent = MISLUKT;
+            melding.dataset.status = 'fout';
+          }
+          form.removeAttribute('aria-busy');
+          bezig = false;
+        },
+      });
+    });
+  });
+</script>
+
+<style>
+  .nieuwsbrief {
+    padding-block: var(--sp-8);
+    background: var(--c-green);
+    color: var(--c-on-dark);
+  }
+
+  .nieuwsbrief__binnen {
+    display: grid;
+    gap: var(--sp-5);
+    align-items: center;
+  }
+
+  .nieuwsbrief__titel {
+    margin: 0 0 var(--sp-2);
+    color: var(--c-on-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .nieuwsbrief__intro {
+    margin: 0;
+    color: var(--c-on-dark);
+  }
+
+  .nieuwsbrief__rij {
+    display: grid;
+    gap: var(--sp-3);
+  }
+
+  .nieuwsbrief__veld {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 12px 20px;
+    border: 1.5px solid var(--c-on-dark);
+    border-radius: var(--r-pill);
+    background: var(--c-on-dark);
+    color: var(--c-text);
+    font: inherit;
+    font-size: 1rem; /* 16px: geen zoom op iOS */
+  }
+
+  .nieuwsbrief__veld::placeholder {
+    color: var(--c-text-muted);
+    opacity: 1;
+  }
+
+  .nieuwsbrief__rij :global(.nieuwsbrief__knop) {
+    width: 100%;
+  }
+
+  /* Foutmelding onder het veld (S16): op groen in lichtroze (5,9:1) in plaats
+     van kersrood, dat op groen onleesbaar is. De melding komt via JavaScript. */
+  .nieuwsbrief :global(.veld__fout) {
+    margin-top: var(--sp-2);
+    color: var(--c-rose-deco);
+  }
+
+  /* S43: mobiel staat de foutmelding direct onder het veld (vóór de knop).
+     Het script zet de melding achteraan in het veldkader; met display:
+     contents komen veld, melding en knop in hetzelfde raster en bepaalt
+     `order` de plaats. Voor schermlezers blijft de koppeling via
+     aria-describedby. */
+  @media (max-width: 767.98px) {
+    .nieuwsbrief__veldkader {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .nieuwsbrief__rij {
+      display: contents;
+    }
+
+    .nieuwsbrief__veldkader :global(.veld__fout) {
+      order: 1;
+      margin-top: calc(var(--sp-1) - var(--sp-3));
+    }
+
+    .nieuwsbrief__rij :global(.nieuwsbrief__knop) {
+      order: 2;
+    }
+  }
+
+  .nieuwsbrief__veld[aria-invalid='true'] {
+    border-color: var(--c-rose-deco);
+    box-shadow: 0 0 0 3px rgba(227, 169, 176, 0.45);
+  }
+
+  /* Leeg tot er een bevestiging of fout in komt */
+  .nieuwsbrief__melding {
+    margin: var(--sp-2) 0 0;
+    color: var(--c-on-dark);
+    font-size: var(--fs-small);
+  }
+
+  .nieuwsbrief__melding:empty {
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .nieuwsbrief__binnen {
+      grid-template-columns: 1fr minmax(0, 1fr);
+      gap: var(--sp-7);
+    }
+
+    /* Veld en knop als één pil, zoals de wireframe */
+    .nieuwsbrief__rij {
+      grid-template-columns: 1fr auto;
+      gap: 0;
+    }
+
+    .nieuwsbrief__veld {
+      border-radius: var(--r-pill) 0 0 var(--r-pill);
+    }
+
+    .nieuwsbrief__rij :global(.nieuwsbrief__knop) {
+      width: auto;
+      border-radius: 0 var(--r-pill) var(--r-pill) 0;
+    }
+  }
+
+  /* Bloemtakken: klein en zacht, zodat ze de titel niet storen */
+  .nieuwsbrief :global(.bloemtak) {
+    width: 88px;
+    height: 88px;
+    opacity: 0.3;
+  }
+
+  @media (min-width: 1024px) {
+    .nieuwsbrief :global(.bloemtak) {
+      width: 120px;
+      height: 120px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .nieuwsbrief {
+      padding-block: var(--sp-9);
+    }
+  }
+</style>

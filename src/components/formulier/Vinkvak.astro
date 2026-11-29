@@ -1,0 +1,70 @@
+---
+/**
+ * Vinkvak / checkbox (S13). Het label staat naast het vakje (for/id);
+ * de inhoud van het label komt uit de slot (mag een link bevatten),
+ * of uit de prop `label`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import VeldMeldingen from './VeldMeldingen.astro';
+import { veldIds } from '../../lib/veld';
+
+type Props = Omit<HTMLAttributes<'input'>, 'type' | 'name' | 'id'> & {
+  naam: string;
+  label?: string;
+  id?: string;
+  waarde?: string;
+  verplicht?: boolean;
+  aangevinkt?: boolean;
+  hulptekst?: string;
+  fout?: string;
+  foutLeeg?: string;
+  class?: string;
+};
+
+const {
+  naam,
+  label,
+  id = naam,
+  waarde = 'ja',
+  verplicht = false,
+  aangevinkt = false,
+  hulptekst,
+  fout,
+  foutLeeg,
+  class: klasse,
+  ...rest
+} = Astro.props;
+
+const ids = veldIds(id, { hulptekst: !!hulptekst, fout: !!fout });
+---
+
+<div class:list={['vinkvak', fout && 'is-ongeldig', klasse]} data-veld data-fout-id={ids.fout}>
+  <div class="vinkvak__rij">
+    <input
+      class="vinkvak__invoer"
+      type="checkbox"
+      id={id}
+      name={naam}
+      value={waarde}
+      checked={aangevinkt}
+      required={verplicht}
+      aria-invalid={fout ? 'true' : undefined}
+      aria-describedby={ids.beschrijving}
+      data-fout-leeg={foutLeeg}
+      {...rest}
+    />
+    <label class="vinkvak__label" for={id}>
+      <span>
+        <slot>{label}</slot>{
+          verplicht && (
+            <>
+              <span class="veld__verplicht" aria-hidden="true">*</span>
+              <span class="visually-hidden"> (verplicht)</span>
+            </>
+          )
+        }
+      </span>
+    </label>
+  </div>
+  <VeldMeldingen hulptekst={hulptekst} hulpId={ids.hulp} fout={fout} foutId={ids.fout} />
+</div>

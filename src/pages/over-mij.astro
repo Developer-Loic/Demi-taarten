@@ -1,0 +1,272 @@
+---
+/**
+ * Over mij (design.md §7.6, S26): hero met portret in boogvorm, strikje,
+ * "Mijn verhaal", 3 waarden in glas-kaarten (poederroze), fotostrook van
+ * het bakproces en de CTA-band. Alle tekst en foto's komen uit
+ * src/data/over-mij.ts (VOORBEELD).
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectieTitel from '../components/SectieTitel.astro';
+import StrikScheider from '../components/StrikScheider.astro';
+import Icoon from '../components/Icoon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { overMij } from '../data/over-mij';
+
+const { hero, verhaal, waarden, fotostrook, cta } = overMij;
+---
+
+<BaseLayout title="Over mij – Demi-taarten" description="Maak kennis met Demi, die in haar eigen keuken huisgemaakte taarten, cakes en desserts bakt op bestelling, met verse ingrediënten en veel liefde.">
+  <section class="om-hero" aria-labelledby="over-mij-titel" data-om-hero>
+    <div class="container om-hero__binnen">
+      <div class="om-hero__foto" data-reveal="arch">
+        <Image
+          src={hero.foto}
+          alt={hero.fotoAlt}
+          widths={[320, 480, 640, 800]}
+          sizes="(min-width: 1024px) 440px, 80vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <div class="om-hero__tekst">
+        <SectieTitel eyebrow={hero.eyebrow} titel={hero.titel} niveau={1} uitlijning="links" id="over-mij-titel" class="om-hero__titel" />
+        <p class="lead om-hero__lead">{hero.lead}</p>
+        {hero.alineas.map((a) => <p>{a}</p>)}
+        <p class="om-hero__handtekening" data-handtekening data-reveal="draw">{hero.handtekening}</p>
+      </div>
+    </div>
+  </section>
+
+  <StrikScheider class="om-scheider" />
+
+  <section class="om-verhaal" aria-labelledby="verhaal-titel" data-om-verhaal>
+    <div class="container om-verhaal__binnen">
+      <div class="om-verhaal__tekst">
+        <SectieTitel titel={verhaal.titel} uitlijning="links" id="verhaal-titel" />
+        {verhaal.alineas.map((a) => <p data-reveal>{a}</p>)}
+      </div>
+      <div class="om-verhaal__foto" data-reveal="fade">
+        <Image src={verhaal.foto} alt={verhaal.fotoAlt} widths={[480, 720, 960]} sizes="(min-width: 1024px) 560px, 100vw" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <section class="om-waarden" aria-labelledby="waarden-titel" data-om-waarden>
+    <div class="container">
+      <h2 class="visually-hidden" id="waarden-titel">Waar ik voor sta</h2>
+      <ul class="om-waarden__lijst" role="list" data-reveal-stagger>
+        {
+          waarden.map((w) => (
+            <li class="om-waarde glass" data-waarde>
+              <Icoon naam={w.icoon} grootte={40} class="om-waarde__icoon" />
+              <h3 class="om-waarde__titel">{w.titel}</h3>
+              <p>{w.tekst}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="om-strook" aria-labelledby="strook-titel" data-om-fotostrook>
+    <div class="container">
+      <h2 class="visually-hidden" id="strook-titel">Achter de schermen: zo bak ik</h2>
+      <ul class="om-strook__lijst" role="list" aria-labelledby="strook-titel" data-reveal-stagger data-parallax data-scrolbaar>
+        {
+          fotostrook.map((f) => (
+            <li class="om-strook__item">
+              <Image src={f.foto} alt={f.alt} widths={[320, 480, 640]} sizes="(min-width: 768px) 25vw, 72vw" loading="lazy" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand titel={cta.titel} knopTekst={cta.knopTekst} knopHref={cta.knopHref} />
+</BaseLayout>
+
+<style>
+  /* ---- Hero ---------------------------------------------------------------- */
+  .om-hero {
+    padding-block: var(--sp-6) var(--sp-7);
+  }
+
+  .om-hero__binnen {
+    display: grid;
+    gap: var(--sp-6);
+    align-items: center;
+  }
+
+  .om-hero__foto {
+    width: min(80vw, 440px); /* ca. 80% van de schermbreedte op mobiel */
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: var(--r-arch);
+    background: var(--c-powder);
+    aspect-ratio: 4 / 5;
+  }
+
+  .om-hero__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .om-hero :global(.om-hero__titel) {
+    margin-bottom: var(--sp-5);
+  }
+
+  .om-hero__lead {
+    color: var(--c-text-muted);
+  }
+
+  .om-hero__tekst p {
+    max-width: 60ch;
+  }
+
+  .om-hero__handtekening {
+    margin: var(--sp-5) 0 0;
+    font-family: var(--ff-script);
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--c-accent);
+  }
+
+  /* ---- Verhaal ------------------------------------------------------------- */
+  :global(.om-scheider) {
+    margin-block: var(--sp-4);
+  }
+
+  .om-verhaal {
+    padding-block: var(--sp-7) var(--sp-8);
+  }
+
+  .om-verhaal__binnen {
+    display: grid;
+    gap: var(--sp-6);
+    align-items: center;
+  }
+
+  .om-verhaal__tekst p {
+    max-width: 60ch;
+  }
+
+  .om-verhaal__foto :global(img) {
+    width: 100%;
+    border-radius: var(--r-lg);
+  }
+
+  /* ---- Waarden ------------------------------------------------------------- */
+  .om-waarden {
+    padding-block: var(--sp-8);
+    background: var(--c-powder);
+  }
+
+  .om-waarden__lijst {
+    display: grid;
+    gap: var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .om-waarde {
+    padding: var(--sp-6) var(--sp-5);
+    border-radius: var(--r-lg);
+    text-align: center;
+  }
+
+  .om-waarde :global(.om-waarde__icoon) {
+    margin: 0 auto var(--sp-3);
+    color: var(--c-accent);
+  }
+
+  .om-waarde__titel {
+    margin-bottom: var(--sp-2);
+  }
+
+  .om-waarde p {
+    margin: 0;
+    color: var(--c-text-muted);
+  }
+
+  /* ---- Fotostrook: scroll-snap op mobiel, 4 kolommen vanaf 768px ---------- */
+  .om-strook {
+    padding-block: var(--sp-8);
+  }
+
+  .om-strook__lijst {
+    display: flex;
+    gap: var(--sp-3);
+    margin: 0 calc(var(--container-pad) * -1);
+    padding: 0 var(--container-pad);
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--container-pad);
+    scrollbar-width: none;
+  }
+
+  .om-strook__lijst::-webkit-scrollbar {
+    display: none;
+  }
+
+  .om-strook__item {
+    flex: 0 0 72%;
+    scroll-snap-align: start;
+  }
+
+  .om-strook__item :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--r-md);
+  }
+
+  @media (min-width: 768px) {
+    .om-hero {
+      padding-block: var(--sp-8);
+    }
+
+    .om-waarden__lijst {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-5);
+    }
+
+    .om-strook__lijst {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--sp-4);
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .om-hero__binnen {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--sp-9);
+    }
+
+    .om-hero__foto {
+      width: 100%;
+    }
+
+    .om-hero__handtekening {
+      font-size: 3.5rem;
+    }
+
+    .om-verhaal__binnen {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--sp-9);
+    }
+
+    .om-waarden,
+    .om-strook {
+      padding-block: var(--sp-9);
+    }
+  }
+</style>

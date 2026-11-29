@@ -1,0 +1,46 @@
+---
+/**
+ * Aankondigingsbalk (design.md §6.1): volle breedte, patisseriegroen, 36px hoog,
+ * crème tekst in label-stijl, gecentreerd, met een klein lichtroze hartje.
+ * De tekst komt uit de site-instellingen (S03).
+ */
+import { site } from '../config/site';
+import Icoon from './Icoon.astro';
+---
+
+<div class="aankondiging" data-testid="aankondigingsbalk">
+  <p class="aankondiging__tekst label">
+    <span>{site.aankondiging}</span>
+    <Icoon naam="hartje" grootte={11} class="aankondiging__hart" />
+  </p>
+</div>
+
+<style>
+  .aankondiging {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 36px;
+    padding: var(--sp-1) var(--sp-3);
+    background: var(--c-green);
+    color: var(--c-on-dark);
+    text-align: center;
+  }
+
+  .aankondiging__tekst {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    margin: 0;
+    color: var(--c-on-dark);
+    line-height: 1.3;
+  }
+
+  .aankondiging__tekst :global(.aankondiging__hart) {
+    flex: none;
+    color: var(--c-rose-deco);
+  }
+</style>

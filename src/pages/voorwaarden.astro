@@ -1,0 +1,54 @@
+---
+/** Algemene voorwaarden (S28). VOORBEELD – na te kijken door Demi. */
+import TekstPagina from '../components/TekstPagina.astro';
+import { site } from '../config/site';
+
+const dagen = site.minBestelTermijnDagen;
+const dagenTekst = `${dagen} ${dagen === 1 ? 'dag' : 'dagen'}`;
+---
+
+<TekstPagina
+  title="Algemene voorwaarden – Demi-taarten"
+  description="De algemene voorwaarden van Demi-taarten: hoe bestellen, bevestigen, betalen, afhalen en leveren werkt, en wat er gebeurt als je een bestelling annuleert."
+  eyebrow="Voorwaarden"
+  titel="Algemene voorwaarden"
+  intro="Duidelijke afspraken, zodat je bestelling vlot verloopt."
+>
+  <h2>Bestellen</h2>
+  <p>
+    Een bestelling via de website is een aanvraag. Ze is pas definitief als ik ze per mail bevestig. In die
+    bevestiging staan de prijs, de datum en of je afhaalt of ik lever.
+  </p>
+
+  <h2>Termijn</h2>
+  <p>
+    Bestel minstens {dagenTekst} op voorhand. Voor grote of bijzondere taarten, zoals een huwelijkstaart,
+    neem je best enkele weken op voorhand contact op. Op drukke momenten kan ik een bestelling weigeren.
+  </p>
+
+  <h2>Betaling</h2>
+  <p>
+    Je betaalt na mijn bevestiging, niet online: met een overschrijving of bij het afhalen. De prijzen op de
+    website zijn vanaf-prijzen; de definitieve prijs staat in de bevestiging.
+  </p>
+
+  <h2>Afhalen en levering</h2>
+  <p>
+    Afhalen kan in {site.contact.regio} op het afgesproken moment. Levering is mogelijk; de leveringskost laat
+    ik weten bij de bevestiging. Controleer je bestelling bij ontvangst. Daarna ben je zelf verantwoordelijk
+    voor het vervoer en het koel bewaren.
+  </p>
+
+  <h2>Annuleren</h2>
+  <p>
+    Annuleren of wijzigen kan kosteloos tot {dagenTekst} voor de afgesproken datum. Daarna heb ik de
+    ingrediënten vaak al gekocht en kan ik een deel van de prijs aanrekenen.
+  </p>
+
+  <h2>Allergenen</h2>
+  <p>
+    Bij elk dessert vind je de ingrediënten en allergenen. Alles wordt gemaakt in een keuken waar ook noten,
+    gluten, eieren en melk gebruikt worden, dus sporen zijn nooit helemaal uit te sluiten. Geef allergieën
+    altijd door bij je bestelling. Twijfel je? <a class="tekstlink" href="/contact?onderwerp=allergieen">Stel gerust een vraag</a>.
+  </p>
+</TekstPagina>

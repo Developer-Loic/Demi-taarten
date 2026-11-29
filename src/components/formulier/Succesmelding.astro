@@ -1,0 +1,26 @@
+---
+/**
+ * Succesmelding (S13, design.md §6.8): glas-kaart met pistache-groene tekst
+ * en een strikje, `role="status"` zodat schermlezers ze voorlezen.
+ * De strikje-animatie volgt in S25.
+ */
+import Icoon from '../Icoon.astro';
+
+interface Props {
+  titel: string;
+  /** Verborgen tot een script ze toont (bv. na versturen). */
+  verborgen?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const { titel, verborgen = false, id, class: klasse } = Astro.props;
+---
+
+<div class:list={['succesmelding', 'glass', klasse]} role="status" id={id} hidden={verborgen} data-succesmelding>
+  <Icoon naam="strikje" grootte={24} class="succesmelding__strik" />
+  <div class="succesmelding__tekst">
+    <p class="succesmelding__titel">{titel}</p>
+    <slot />
+  </div>
+</div>

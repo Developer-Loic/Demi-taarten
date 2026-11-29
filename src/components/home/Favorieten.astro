@@ -1,0 +1,99 @@
+---
+/**
+ * "Onze favorieten" op Home (design.md §7.1 en §6.4, S15): poederroze sectie
+ * met strikje, eyebrow, titel en exact 4 productkaarten (favoriet: true).
+ * Mobiel: horizontale carrousel met scroll-snap (kaart ca. 82% breed);
+ * vanaf 1024px: 4 kolommen.
+ */
+import { getCollection } from 'astro:content';
+import ProductCard from '../ProductCard.astro';
+import SectieTitel from '../SectieTitel.astro';
+import StrikScheider from '../StrikScheider.astro';
+import Knop from '../Knop.astro';
+
+const favorieten = (await getCollection('producten')).filter((p) => p.data.favoriet).slice(0, 4);
+---
+
+<section class="favorieten" aria-labelledby="favorieten-titel" data-favorieten>
+  <div class="container">
+    <StrikScheider class="favorieten__strik" />
+    <SectieTitel eyebrow="Uit het aanbod" titel="Onze *favorieten*" id="favorieten-titel" ornament="geen" />
+
+    <ul class="favorieten__rij" role="list" data-favorieten-rij data-reveal-stagger>
+      {
+        favorieten.map((p) => (
+          <li class="favorieten__item">
+            <ProductCard product={p.data} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="favorieten__actie">
+      <Knop href="/aanbod" variant="secundair">Volledig aanbod</Knop>
+    </div>
+  </div>
+</section>
+
+<style>
+  .favorieten {
+    padding-block: var(--sp-8);
+    background: var(--c-powder);
+  }
+
+  .favorieten :global(.favorieten__strik) {
+    margin-bottom: var(--sp-4);
+  }
+
+  /* Mobiel: carrousel tot aan de schermrand, zonder dat de pagina scrolt */
+  .favorieten__rij {
+    display: flex;
+    gap: var(--sp-4);
+    margin: 0 calc(-1 * var(--container-pad));
+    padding: var(--sp-2) var(--container-pad) var(--sp-4);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--container-pad);
+    scrollbar-width: none;
+  }
+
+  .favorieten__rij::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 82% van de schermbreedte: de volgende kaart is deels zichtbaar */
+  .favorieten__item {
+    flex: 0 0 82vw;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 768px) {
+    .favorieten__item {
+      flex-basis: 44%;
+    }
+  }
+
+  /* Desktop: 4 kolommen */
+  @media (min-width: 1024px) {
+    .favorieten {
+      padding-block: var(--sp-9);
+    }
+
+    .favorieten__rij {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--sp-5);
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+
+  .favorieten__actie {
+    margin-top: var(--sp-6);
+    text-align: center;
+  }
+</style>

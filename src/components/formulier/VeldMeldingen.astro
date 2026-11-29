@@ -1,0 +1,23 @@
+---
+/** Hulptekst en foutmelding onder een veld (S13). */
+import Icoon from '../Icoon.astro';
+
+interface Props {
+  hulptekst?: string;
+  hulpId: string;
+  fout?: string;
+  foutId: string;
+}
+
+const { hulptekst, hulpId, fout, foutId } = Astro.props;
+---
+
+{hulptekst && <p class="veld__hulp" id={hulpId}>{hulptekst}</p>}
+{
+  fout && (
+    <p class="veld__fout" id={foutId} data-veld-fout>
+      <Icoon naam="fout" grootte={16} />
+      <span>{fout}</span>
+    </p>
+  )
+}

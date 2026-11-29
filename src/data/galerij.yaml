@@ -1,0 +1,87 @@
+# ============================================================================
+# Galerij – Demi-taarten (S19)
+# VOORBEELD – vervangen door echte foto's van eerdere creaties.
+#
+# Velden per foto:
+#   id           Unieke korte naam (kleine letters, koppeltekens)
+#   afbeelding   Pad naar de foto, relatief t.o.v. dit bestand (liefst groot,
+#                min. 1600px breed: de lightbox toont hem groot)
+#   alt          Beschrijving van de foto (voor schermlezers)
+#   bijschrift   Korte titel onder de foto (ook de naam van de tegel)
+#   gelegenheid  verjaardag | huwelijk | babyshower | brookies | seizoen
+#
+# Volgorde op de pagina: de gelegenheden worden afgewisseld (1 per gelegenheid
+# om de beurt, binnen een gelegenheid alfabetisch op id).
+# ============================================================================
+
+- id: verjaardag-roze-kaarsjes
+  afbeelding: ../assets/galerij/verjaardag-roze-kaarsjes.jpg
+  alt: Verjaardagstaart met roze druipglazuur, vijf kaarsjes en frambozen op een taartplateau
+  bijschrift: Verjaardagstaart met roze druiprand
+  gelegenheid: verjaardag
+
+- id: huwelijk-drie-lagen
+  afbeelding: ../assets/galerij/huwelijk-drie-lagen.jpg
+  alt: Witte bruidstaart met drie lagen, roze suikerrozen en een lint met strikje
+  bijschrift: Bruidstaart met drie lagen en suikerrozen
+  gelegenheid: huwelijk
+
+- id: babyshower-blauw
+  afbeelding: ../assets/galerij/babyshower-blauw.jpg
+  alt: Lichtblauwe babyshowertaart met twee lagen tussen ballonnen
+  bijschrift: Babyshowertaart in zachtblauw
+  gelegenheid: babyshower
+
+- id: brookies-doos
+  afbeelding: ../assets/galerij/brookies-doos.jpg
+  alt: Vier brookies met een chocoladelaag in een witte doos met een roze strikje
+  bijschrift: Doos met klassieke brookies
+  gelegenheid: brookies
+
+- id: seizoen-zomer-fruittaart
+  afbeelding: ../assets/galerij/seizoen-zomer-fruittaart.jpg
+  alt: Zomerse fruittaart met een rij rode bessen en muntblaadjes
+  bijschrift: Zomerse fruittaart
+  gelegenheid: seizoen
+
+- id: verjaardag-framboos
+  afbeelding: ../assets/galerij/verjaardag-framboos.jpg
+  alt: Verjaardagstaart met framboosglazuur en drie kaarsjes
+  bijschrift: Framboostaart met drie kaarsjes
+  gelegenheid: verjaardag
+
+- id: huwelijk-rozen
+  afbeelding: ../assets/galerij/huwelijk-rozen.jpg
+  alt: Bruidstaart met drie witte lagen en verse rozen op een plateau
+  bijschrift: Bruidstaart met verse rozen
+  gelegenheid: huwelijk
+
+- id: brookies-frambozen
+  afbeelding: ../assets/galerij/brookies-frambozen.jpg
+  alt: Zes brookies met frambozen in een doos
+  bijschrift: Brookies met frambozen
+  gelegenheid: brookies
+
+- id: seizoen-kerst-buche
+  afbeelding: ../assets/galerij/seizoen-kerst-buche.jpg
+  alt: Chocolade-kerststronk met hulstblaadjes en rode besjes
+  bijschrift: Kerststronk met hulst
+  gelegenheid: seizoen
+
+- id: babyshower-roze
+  afbeelding: ../assets/galerij/babyshower-roze.jpg
+  alt: Witte babyshowertaart met roze bovenlaag en ballonnen
+  bijschrift: Babyshowertaart in wit en roze
+  gelegenheid: babyshower
+
+- id: verjaardag-hoog
+  afbeelding: ../assets/galerij/verjaardag-hoog.jpg
+  alt: Hoge verjaardagstaart met roze glazuur, kaarsjes en een strikje
+  bijschrift: Hoge verjaardagstaart
+  gelegenheid: verjaardag
+
+- id: huwelijk-klein
+  afbeelding: ../assets/galerij/huwelijk-klein.jpg
+  alt: Kleine witte huwelijkstaart met rozen en een roze lint
+  bijschrift: Kleine huwelijkstaart
+  gelegenheid: huwelijk

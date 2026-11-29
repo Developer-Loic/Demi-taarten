@@ -1,0 +1,44 @@
+---
+/**
+ * Illustratie: taartdoos met strik (lijnstijl, design.md §4 Ornamenten).
+ * Gebruikt bij het lege mandje (S21) en de 404-pagina (S28). Decoratief.
+ */
+interface Props {
+  grootte?: number;
+  class?: string;
+}
+
+const { grootte = 120, class: klasse } = Astro.props;
+---
+
+<svg
+  class:list={['taartdoos', klasse]}
+  width={grootte}
+  height={grootte}
+  viewBox="0 0 120 120"
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  <!-- doos -->
+  <path d="M22 54h76v48a6 6 0 0 1-6 6H28a6 6 0 0 1-6-6V54Z" fill="var(--c-surface)" stroke="var(--c-gold)" stroke-width="1.5" />
+  <!-- deksel -->
+  <path d="M16 42h88v12H16z" fill="var(--c-powder)" stroke="var(--c-gold)" stroke-width="1.5" />
+  <!-- lint -->
+  <path d="M56 42h8v66h-8z" fill="var(--c-rose-deco)" opacity=".55" />
+  <!-- strik -->
+  <g stroke="var(--c-accent)" stroke-width="1.5">
+    <path d="M60 40c-8-12-26-18-26-7s18 9 26 7Z" fill="var(--c-surface)" />
+    <path d="M60 40c8-12 26-18 26-7s-18 9-26 7Z" fill="var(--c-surface)" />
+    <path d="m58 42-6 14" />
+    <path d="m62 42 6 14" />
+    <circle cx="60" cy="40" r="3" fill="var(--c-rose-deco)" />
+  </g>
+  <!-- glinsters -->
+  <g stroke="var(--c-rose-deco)" stroke-width="1.5">
+    <path d="M14 22v8M10 26h8" />
+    <path d="M104 14v6M101 17h6" />
+  </g>
+</svg>

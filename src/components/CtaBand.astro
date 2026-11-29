@@ -1,0 +1,104 @@
+---
+/**
+ * CTA-band (design.md §6.10, S12): groen vlak over de volle breedte met een
+ * titel (accentwoord in lichtroze) en een donker-omgekeerde knop.
+ * Titel, knoptekst en -link zijn instelbaar; het accentwoord staat tussen
+ * sterretjes, bv. titel="Zin in iets *zoets*?".
+ */
+import { splitsAccent } from '../lib/accent';
+import Bloemtak from './Bloemtak.astro';
+import Knop from './Knop.astro';
+
+interface Props {
+  titel?: string;
+  knopTekst?: string;
+  knopHref?: string;
+  kopNiveau?: 2 | 3;
+  id?: string;
+  class?: string;
+}
+
+const {
+  titel = 'Iets speciaals in *gedachten*?',
+  knopTekst = 'Bestel op maat',
+  knopHref = '/bestellen',
+  kopNiveau = 2,
+  id = 'cta-titel',
+  class: klasse,
+} = Astro.props;
+
+const Kop = `h${kopNiveau}` as 'h2' | 'h3';
+const delen = splitsAccent(titel);
+---
+
+<section class:list={['band', 'cta-band', 'op-groen', 'bloemtak-vlak', klasse]} aria-labelledby={id} data-cta-band>
+  <Bloemtak hoek="linksboven" grootte={150} />
+  <Bloemtak hoek="rechtsonder" grootte={150} />
+  <div class="container band__binnen">
+    <Kop class="band__titel" id={id}>
+      {delen.map((d) => (d.accent ? <span class="script band__accent">{d.tekst}</span> : d.tekst))}
+    </Kop>
+    <div class="band__actie">
+      <Knop variant="donker-omgekeerd" href={knopHref} class="cta-band__knop">{knopTekst}</Knop>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    padding-block: var(--sp-8);
+    background: var(--c-green);
+    color: var(--c-on-dark);
+  }
+
+  .band__binnen {
+    display: grid;
+    gap: var(--sp-5);
+    align-items: center;
+  }
+
+  .band__titel {
+    margin: 0;
+    color: var(--c-on-dark);
+  }
+
+  /* Accentwoord op groen: lichtroze (5,9:1) in plaats van framboos */
+  .band__accent {
+    color: var(--c-rose-deco);
+  }
+
+  .band__actie :global(.cta-band__knop) {
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .band__binnen {
+      grid-template-columns: 1fr auto;
+      gap: var(--sp-7);
+    }
+
+    .band__actie :global(.cta-band__knop) {
+      width: auto;
+    }
+  }
+
+  /* Bloemtakken: klein en zacht, zodat ze de titel niet storen */
+  .band :global(.bloemtak) {
+    width: 88px;
+    height: 88px;
+    opacity: 0.3;
+  }
+
+  @media (min-width: 1024px) {
+    .band :global(.bloemtak) {
+      width: 120px;
+      height: 120px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .band {
+      padding-block: var(--sp-9);
+    }
+  }
+</style>

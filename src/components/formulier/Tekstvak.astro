@@ -1,0 +1,51 @@
+---
+/** Tekstvak / textarea (S13, design.md §6.8): zoals Invoerveld, maar hoger (min. 144px). */
+import type { HTMLAttributes } from 'astro/types';
+import VeldLabel from './VeldLabel.astro';
+import VeldMeldingen from './VeldMeldingen.astro';
+import { veldIds } from '../../lib/veld';
+
+type Props = Omit<HTMLAttributes<'textarea'>, 'name' | 'id'> & {
+  label: string;
+  naam: string;
+  id?: string;
+  verplicht?: boolean;
+  hulptekst?: string;
+  fout?: string;
+  foutLeeg?: string;
+  waarde?: string;
+  class?: string;
+};
+
+const {
+  label,
+  naam,
+  id = naam,
+  verplicht = false,
+  hulptekst,
+  fout,
+  foutLeeg,
+  waarde,
+  rows = 5,
+  class: klasse,
+  ...rest
+} = Astro.props;
+
+const ids = veldIds(id, { hulptekst: !!hulptekst, fout: !!fout });
+---
+
+<div class:list={['veld', fout && 'is-ongeldig', klasse]} data-veld data-fout-id={ids.fout}>
+  <VeldLabel for={id} tekst={label} verplicht={verplicht} />
+  <textarea
+    class="veld__invoer"
+    id={id}
+    name={naam}
+    rows={rows}
+    required={verplicht}
+    aria-invalid={fout ? 'true' : undefined}
+    aria-describedby={ids.beschrijving}
+    data-fout-leeg={foutLeeg}
+    {...rest}>{waarde}</textarea
+  >
+  <VeldMeldingen hulptekst={hulptekst} hulpId={ids.hulp} fout={fout} foutId={ids.fout} />
+</div>

@@ -1,0 +1,427 @@
+---
+/**
+ * Contact (design.md §7.7, S27): paginakop, contactgegevens (uit de
+ * site-instellingen) + Instagram-knop, contactformulier in een glas-kaart
+ * en een mini-FAQ. Desktop: formulier links, gegevens + FAQ rechts.
+ * Mobiel: gegevens → formulier → FAQ (= de volgorde in de DOM).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Paginakop from '../components/Paginakop.astro';
+import Knop from '../components/Knop.astro';
+import Icoon from '../components/Icoon.astro';
+import Invoerveld from '../components/formulier/Invoerveld.astro';
+import Keuzelijst from '../components/formulier/Keuzelijst.astro';
+import Tekstvak from '../components/formulier/Tekstvak.astro';
+import Succesmelding from '../components/formulier/Succesmelding.astro';
+import { site } from '../config/site';
+
+const dagen = site.minBestelTermijnDagen;
+const dagenTekst = `${dagen} ${dagen === 1 ? 'dag' : 'dagen'}`;
+
+const onderwerpen = [
+  { waarde: 'aanbod', tekst: 'Vraag over het aanbod' },
+  { waarde: 'allergieen', tekst: 'Allergieën' },
+  { waarde: 'op-maat', tekst: 'Op maat' },
+  { waarde: 'andere', tekst: 'Andere' },
+];
+
+// Veelgestelde vragen. VOORBEELD – na te kijken door Demi.
+const faq = [
+  {
+    vraag: 'Hoe lang op voorhand bestellen?',
+    antwoord: `Bestel minstens ${dagenTekst} op voorhand. Voor grote taarten (bv. een huwelijkstaart) neem je best een paar weken op voorhand contact op.`,
+  },
+  {
+    vraag: 'Leveren jullie ook?',
+    antwoord: `Ja, je kunt kiezen tussen afhalen in ${site.contact.regio} en leveren. De leveringskost is nog niet bepaald (n.t.b.); ik laat die weten bij de bevestiging van je bestelling.`,
+  },
+  {
+    vraag: 'Kan ik allergieën doorgeven?',
+    antwoord: 'Zeker. Vermeld ze bij je bestelling of stuur me een bericht. Bij elk dessert vind je de ingrediënten en allergenen. Let op: alles wordt gemaakt in een keuken waar ook noten en gluten gebruikt worden.',
+  },
+  {
+    vraag: 'Kan ik iets op maat bestellen?',
+    antwoord: 'Ja! Beschrijf je wens via het bestelformulier of hierboven, dan denk ik graag met je mee over smaak en versiering.',
+  },
+];
+---
+
+<BaseLayout title="Contact – Demi-taarten" description="Heb je een vraag over een taart, allergieën of een bestelling op maat? Contacteer Demi-taarten via mail, telefoon, Instagram of het contactformulier.">
+  <Paginakop eyebrow="Contact" titel="Heb je een *vraag*?" intro="Stuur me gerust een berichtje, ik antwoord zo snel mogelijk." strik={false} />
+
+  <div class="container contact" data-contact>
+    <section class="contact__gegevens" aria-labelledby="gegevens-titel" data-contactgegevens>
+      <h2 class="contact__kop" id="gegevens-titel">Contactgegevens</h2>
+      <ul class="gegevens" role="list">
+        <li>
+          <Icoon naam="mail" grootte={22} />
+          <a class="gegevens__link" href={`mailto:${site.contact.email}`} data-gegeven="email">{site.contact.email}</a>
+        </li>
+        <li>
+          <Icoon naam="telefoon" grootte={22} />
+          <a class="gegevens__link" href={`tel:${site.contact.telefoonLink}`} data-gegeven="telefoon">{site.contact.telefoon}</a>
+        </li>
+        <li data-gegeven="adres">
+          <Icoon naam="locatie" grootte={22} />
+          <div>
+            <p class="gegevens__titel">{site.contact.regio}</p>
+            <p class="gegevens__sub">Afhaaladres: {site.contact.afhaaladres}</p>
+          </div>
+        </li>
+        <li data-gegeven="afhaalmomenten">
+          <Icoon naam="klok" grootte={22} />
+          <div>
+            <p class="gegevens__titel">Afhaalmomenten</p>
+            <ul class="gegevens__momenten" role="list">
+              {site.afhaalmomenten.map((m) => <li><span>{m.dag}</span> <span>{m.uren}</span></li>)}
+            </ul>
+          </div>
+        </li>
+      </ul>
+      <Knop variant="secundair" href={site.instagram.url} target="_blank" rel="noopener" class="contact__instagram">
+        <Icoon naam="instagram" grootte={20} />
+        <span>Stuur me een DM op Instagram</span>
+        <span class="visually-hidden"> (opent in een nieuw tabblad)</span>
+      </Knop>
+    </section>
+
+    <section class="contact__formulier glass" aria-labelledby="formulier-titel">
+      <h2 class="contact__kop" id="formulier-titel">Stuur me een bericht</h2>
+      <form data-contactformulier>
+        <div class="rij-2">
+          <Invoerveld label="Naam" naam="naam" id="contact-naam" verplicht autocomplete="name" foutLeeg="Vul je naam in." />
+          <Invoerveld label="E-mail" naam="email" id="contact-email" type="email" verplicht foutLeeg="Vul je e-mailadres in." />
+        </div>
+        <Keuzelijst label="Onderwerp" naam="onderwerp" id="contact-onderwerp" opties={onderwerpen} />
+        <Tekstvak label="Bericht" naam="bericht" id="contact-bericht" verplicht rows={6} foutLeeg="Schrijf je bericht." />
+
+        <!-- Honeypot tegen spam: onzichtbaar voor bezoekers, bots vullen het in. -->
+        <div class="honingpot" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <p class="contact__melding" hidden data-contactmelding></p>
+        <Knop type="submit" data-contact-verstuur class="contact__verstuur">Verstuur</Knop>
+      </form>
+      <Succesmelding titel="Bedankt voor je bericht! Ik antwoord zo snel mogelijk." verborgen id="contact-succes" class="contact__succes" />
+    </section>
+
+    <section class="contact__faq" aria-labelledby="faq-titel" data-faq>
+      <h2 class="contact__kop" id="faq-titel">Veelgestelde vragen</h2>
+      {
+        faq.map((v) => (
+          <details class="faq">
+            <summary class="faq__vraag">
+              <span>{v.vraag}</span>
+              <Icoon naam="chevron-omlaag" grootte={20} class="faq__pijl" />
+            </summary>
+            <p class="faq__antwoord">{v.antwoord}</p>
+          </details>
+        ))
+      }
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { koppelValidatie } from '../scripts/formulier';
+  import { verstuurFormulier, type VerstuurOpties } from '../scripts/verstuur-formulier';
+  import { site } from '../config/site';
+  import { opElkePagina } from '../scripts/pagina';
+
+  // Ook na een paginaovergang (S33): opnieuw opstarten op de nieuwe pagina.
+  opElkePagina((signal) => {
+    const form = document.querySelector<HTMLFormElement>('[data-contactformulier]');
+    if (!form) return;
+    const onderwerp = form.querySelector<HTMLSelectElement>('#contact-onderwerp')!;
+    const melding = form.querySelector<HTMLElement>('[data-contactmelding]')!;
+    const knop = form.querySelector<HTMLButtonElement>('[data-contact-verstuur]')!;
+    const succes = document.querySelector<HTMLElement>('#contact-succes')!;
+
+    // ?onderwerp=allergieen (bv. vanuit het allergenenpaneel) kiest het onderwerp voor.
+    const gevraagd = new URLSearchParams(location.search).get('onderwerp');
+    if (gevraagd && [...onderwerp.options].some((o) => o.value === gevraagd)) onderwerp.value = gevraagd;
+
+    function zetMelding(soort: 'fout' | 'info', inhoud: Node[]) {
+      melding.hidden = false;
+      melding.dataset.soort = soort;
+      melding.setAttribute('role', soort === 'fout' ? 'alert' : 'status');
+      melding.replaceChildren(...inhoud);
+    }
+
+    let bezig = false;
+
+    async function verstuur() {
+      if (bezig) return;
+      melding.hidden = true;
+      succes.hidden = true;
+      const waarde = (naam: string) => (form.elements.namedItem(naam) as HTMLInputElement).value.trim();
+
+      // Honeypot ingevuld: doen alsof het gelukt is, maar niets versturen.
+      if (waarde('website')) {
+        form.reset();
+        succes.hidden = false;
+        return;
+      }
+
+      bezig = true;
+      const knopTekst = knop.textContent;
+      knop.disabled = true;
+      knop.textContent = 'Bezig met versturen…';
+
+      const gegevens = {
+        naam: waarde('naam'),
+        email: waarde('email'),
+        onderwerp: onderwerp.value ? onderwerp.selectedOptions[0].textContent!.trim() : '',
+        bericht: waarde('bericht'),
+      };
+      const w = window as { demiFormulierEindpunt?: string; demiOpenMailto?: (url: string) => void };
+      const opties: VerstuurOpties = {};
+      if (w.demiFormulierEindpunt) opties.eindpunt = w.demiFormulierEindpunt;
+      if (w.demiOpenMailto) opties.openMailto = w.demiOpenMailto;
+      if (gegevens.onderwerp) opties.onderwerp = `Vraag via de website: ${gegevens.onderwerp} – ${gegevens.naam}`;
+
+      const resultaat = await verstuurFormulier('contact', gegevens, opties);
+
+      knop.disabled = false;
+      knop.textContent = knopTekst;
+      bezig = false;
+
+      if (resultaat.ok && resultaat.via === 'post') {
+        form.reset();
+        succes.hidden = false;
+      } else if (resultaat.ok) {
+        zetMelding('info', [document.createTextNode('Je mailprogramma werd geopend. Verstuur de mail om je bericht te versturen.')]);
+      } else {
+        const link = document.createElement('a');
+        link.href = `mailto:${site.contact.email}`;
+        link.className = 'tekstlink';
+        link.textContent = site.contact.email;
+        zetMelding('fout', [
+          document.createTextNode('Er ging iets mis bij het versturen. Probeer opnieuw of mail naar '),
+          link,
+          document.createTextNode('.'),
+        ]);
+      }
+    }
+
+    koppelValidatie(form, {
+      bijOngeldig: () => {
+        melding.hidden = true;
+        succes.hidden = true;
+      },
+      bijGeldig: () => void verstuur(),
+    });
+  });
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--sp-7);
+    padding-block: var(--sp-7) var(--sp-8);
+  }
+
+  .contact__kop {
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    margin-bottom: var(--sp-4);
+  }
+
+  /* ---- Contactgegevens ----------------------------------------------------- */
+  .gegevens {
+    display: grid;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .gegevens > li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: var(--sp-3);
+    align-items: start;
+  }
+
+  .gegevens > li > :global(.icoon) {
+    margin-top: 11px;
+    color: var(--c-accent);
+  }
+
+  .gegevens__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .gegevens li div {
+    padding-top: 9px;
+  }
+
+  .gegevens p {
+    margin: 0;
+  }
+
+  .gegevens__titel {
+    font-weight: 500;
+  }
+
+  .gegevens__sub {
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .gegevens__momenten {
+    margin: var(--sp-1) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .gegevens__momenten li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    max-width: 280px;
+  }
+
+  .contact__gegevens :global(.contact__instagram) {
+    width: 100%;
+  }
+
+  /* ---- Formulier ------------------------------------------------------------ */
+  .contact__formulier {
+    padding: var(--sp-5);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+  }
+
+  .rij-2 {
+    display: grid;
+    gap: 0 var(--sp-4);
+  }
+
+  .honingpot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .contact__melding {
+    margin: 0 0 var(--sp-5);
+    padding: var(--sp-4) var(--sp-5);
+    border-radius: var(--r-md);
+    background: var(--c-powder);
+  }
+
+  .contact__melding[data-soort='fout'] {
+    border: 1.5px solid var(--c-error);
+    background: var(--c-surface);
+    color: var(--c-error);
+  }
+
+  .contact__melding[hidden] {
+    display: none;
+  }
+
+  .contact__formulier :global(.contact__verstuur) {
+    width: 100%;
+  }
+
+  .contact__formulier :global(.contact__succes) {
+    margin-top: var(--sp-5);
+  }
+
+  /* ---- FAQ ------------------------------------------------------------------ */
+  .faq {
+    border-bottom: 1px solid var(--c-nude);
+  }
+
+  .faq:first-of-type {
+    border-top: 1px solid var(--c-nude);
+  }
+
+  .faq__vraag {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: 56px;
+    padding-block: var(--sp-3);
+    font-family: var(--ff-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__vraag::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__vraag :global(.faq__pijl) {
+    flex: none;
+    color: var(--c-accent);
+  }
+
+  .faq[open] :global(.faq__pijl) {
+    transform: rotate(180deg);
+  }
+
+  .faq__antwoord {
+    margin: 0 0 var(--sp-4);
+    max-width: 60ch;
+    color: var(--c-text-muted);
+  }
+
+  @media (min-width: 768px) {
+    .rij-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact__formulier {
+      padding: var(--sp-6);
+    }
+
+    .contact__formulier :global(.contact__verstuur),
+    .contact__gegevens :global(.contact__instagram) {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .contact {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-areas:
+        'formulier gegevens'
+        'formulier faq';
+      grid-template-rows: auto 1fr;
+      align-items: start;
+      column-gap: var(--sp-9);
+      row-gap: var(--sp-7);
+      padding-block: var(--sp-8) var(--sp-9);
+    }
+
+    .contact__formulier {
+      grid-area: formulier;
+    }
+
+    .contact__gegevens {
+      grid-area: gegevens;
+    }
+
+    .contact__faq {
+      grid-area: faq;
+    }
+  }
+</style>

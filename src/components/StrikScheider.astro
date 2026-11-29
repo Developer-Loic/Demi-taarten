@@ -1,0 +1,43 @@
+---
+/**
+ * Strikje-scheider (design.md §4 Ornamenten, S08):
+ * lijn (80px, nude) – strikje (28px breed, lichtroze of karamel) – lijn.
+ * Puur decoratief: aria-hidden.
+ */
+import Icoon from './Icoon.astro';
+
+interface Props {
+  kleur?: 'roze' | 'karamel';
+  /** S35: tekent zichzelf bij het in beeld scrollen (reveal-draw). Uit in panelen en menu's. */
+  reveal?: boolean;
+  class?: string;
+}
+
+const { kleur = 'roze', reveal = true, class: klasse } = Astro.props;
+---
+
+<div class:list={['strik-scheider', `strik-scheider--${kleur}`, klasse]} aria-hidden="true" data-ornament="strik" data-reveal={reveal ? 'draw' : undefined}>
+  <span class="strik-scheider__lijn"></span>
+  <Icoon naam="strikje" grootte={21} class="strik-scheider__strik" />
+  <span class="strik-scheider__lijn"></span>
+</div>
+
+<style>
+  .strik-scheider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-3);
+    color: var(--c-rose-deco);
+  }
+
+  .strik-scheider--karamel {
+    color: var(--c-gold);
+  }
+
+  .strik-scheider__lijn {
+    width: 80px;
+    height: 1px;
+    background: var(--c-nude);
+  }
+</style>

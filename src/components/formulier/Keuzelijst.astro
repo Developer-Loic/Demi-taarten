@@ -1,0 +1,62 @@
+---
+/** Keuzelijst / select (S13, design.md §6.8). Zelfde opbouw als Invoerveld. */
+import type { HTMLAttributes } from 'astro/types';
+import VeldLabel from './VeldLabel.astro';
+import VeldMeldingen from './VeldMeldingen.astro';
+import { veldIds } from '../../lib/veld';
+
+export interface KeuzeOptie {
+  waarde: string;
+  tekst: string;
+}
+
+type Props = Omit<HTMLAttributes<'select'>, 'name' | 'id'> & {
+  label: string;
+  naam: string;
+  opties: KeuzeOptie[];
+  /** Eerste, lege optie (standaard "Maak een keuze"). Leeg laten = geen lege optie. */
+  kiesTekst?: string;
+  gekozen?: string;
+  id?: string;
+  verplicht?: boolean;
+  hulptekst?: string;
+  fout?: string;
+  foutLeeg?: string;
+  class?: string;
+};
+
+const {
+  label,
+  naam,
+  opties,
+  kiesTekst = 'Maak een keuze',
+  gekozen,
+  id = naam,
+  verplicht = false,
+  hulptekst,
+  fout,
+  foutLeeg,
+  class: klasse,
+  ...rest
+} = Astro.props;
+
+const ids = veldIds(id, { hulptekst: !!hulptekst, fout: !!fout });
+---
+
+<div class:list={['veld', fout && 'is-ongeldig', klasse]} data-veld data-fout-id={ids.fout}>
+  <VeldLabel for={id} tekst={label} verplicht={verplicht} />
+  <select
+    class="veld__invoer"
+    id={id}
+    name={naam}
+    required={verplicht}
+    aria-invalid={fout ? 'true' : undefined}
+    aria-describedby={ids.beschrijving}
+    data-fout-leeg={foutLeeg}
+    {...rest}
+  >
+    {kiesTekst && <option value="" selected={!gekozen}>{kiesTekst}</option>}
+    {opties.map((o) => <option value={o.waarde} selected={o.waarde === gekozen}>{o.tekst}</option>)}
+  </select>
+  <VeldMeldingen hulptekst={hulptekst} hulpId={ids.hulp} fout={fout} foutId={ids.fout} />
+</div>

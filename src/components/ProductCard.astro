@@ -1,0 +1,398 @@
+---
+/**
+ * Productkaart (design.md §6.4, S09).
+ * Foto 4:5 bovenaan, categorie, naam (link naar het anker op /aanbod),
+ * beschrijving (max. 2 regels), "vanaf"-prijs en twee knoppen:
+ * Allergenen (opent het paneel, S10) en In mijn mandje (S29).
+ * De kaart zelf is géén link en heeft de slug als id.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icoon from './Icoon.astro';
+import AllergenenPaneel from './AllergenenPaneel.astro';
+import { CATEGORIE_NAMEN } from '../data/product-schema';
+import { formatPrijs } from '../lib/formaat';
+
+type Product = CollectionEntry<'producten'>['data'];
+
+interface Props {
+  product: Product;
+  /** Kopniveau van de productnaam (standaard 3). */
+  kopNiveau?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { product: p, kopNiveau = 3, class: klasse } = Astro.props;
+const Kop = `h${kopNiveau}` as 'h2' | 'h3' | 'h4';
+
+const LABEL_NAMEN: Record<Product['labels'][number], string> = {
+  bestseller: 'Bestseller',
+  vegan: 'Vegan',
+  glutenvrij: 'Glutenvrij',
+};
+
+const naamId = `${p.slug}-naam`;
+const paneelId = `allergenen-${p.slug}`;
+---
+
+<article class:list={['productkaart', klasse]} id={p.slug} data-product={p.slug} aria-labelledby={naamId}>
+  <div class="productkaart__foto">
+    <Image src={p.foto} alt={p.fotoAlt} width={480} height={600} loading="lazy" decoding="async" />
+    <!-- S37: klein strikje dat bij hover rechtsboven infadet -->
+    <span class="productkaart__strik" aria-hidden="true"><Icoon naam="strikje" grootte={15} /></span>
+    {
+      p.labels.length > 0 && (
+        <ul class="productkaart__chips" role="list">
+          {p.labels.map((label) => (
+            <li class:list={['chip', label !== 'bestseller' && 'chip--salie']} data-label={label}>
+              {LABEL_NAMEN[label]}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
+  <div class="productkaart__inhoud">
+    <p class="label productkaart__categorie">{CATEGORIE_NAMEN[p.categorie]}</p>
+    <Kop class="productkaart__naam" id={naamId}>
+      <a href={`/aanbod#${p.slug}`}>{p.naam}</a>
+    </Kop>
+    <p class="productkaart__beschrijving">{p.beschrijving}</p>
+    <p class="productkaart__prijs">vanaf {formatPrijs(p.prijsVanaf)} · {p.porties}</p>
+
+    <div class="productkaart__knoppen">
+      <button
+        type="button"
+        class="knop knop--secundair knop--klein productkaart__allergenen"
+        aria-expanded="false"
+        aria-controls={paneelId}
+        data-allergenen-knop
+        data-slug={p.slug}
+      >
+        <Icoon naam="info" grootte={18} />
+        <span>Allergenen</span>
+      </button>
+      <button
+        type="button"
+        class="knop knop--primair productkaart__mandje"
+        aria-label={`${p.naam} in mijn mandje`}
+        data-mandje-toevoegen
+        data-slug={p.slug}
+      >
+        <!-- Drie staten op dezelfde plek (S29/S31), zodat de knop niet verspringt -->
+        <span class="mandje-staten">
+          <span class="mandje-staat mandje-staat--normaal">
+            <Icoon naam="plus" grootte={18} />
+            <span class="productkaart__mandje-tekst"><span class="productkaart__mandje-voor">In mijn </span>mandje</span>
+          </span>
+          <span class="mandje-staat mandje-staat--bezig" aria-hidden="true">
+            <Icoon naam="strikje" grootte={16} class="mandje-spinner" />
+          </span>
+          <span class="mandje-staat mandje-staat--klaar" aria-hidden="true">
+            <Icoon naam="vinkje" grootte={18} />
+            <span class="productkaart__mandje-tekst">Toegevoegd</span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </div>
+</article>
+
+<AllergenenPaneel product={p} id={paneelId} />
+
+<style>
+  .productkaart {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--c-surface);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+    overflow: hidden;
+  }
+
+  /* Foto vult de bovenkant; de hoeken lopen mee met de kaart */
+  .productkaart__foto {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    overflow: hidden;
+    background: var(--c-powder);
+  }
+
+  .productkaart__foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .productkaart__chips {
+    position: absolute;
+    top: var(--sp-3);
+    left: var(--sp-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 2px var(--sp-3);
+    border-radius: var(--r-sm);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    box-shadow: var(--sh-1);
+  }
+
+  .chip--salie {
+    background: var(--c-green-soft);
+  }
+
+  .productkaart__inhoud {
+    container: kaart / inline-size;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .productkaart__categorie {
+    margin: 0 0 var(--sp-1);
+    color: var(--c-text-muted);
+  }
+
+  .productkaart__naam {
+    margin: 0 0 var(--sp-2);
+  }
+
+  .productkaart__naam a {
+    color: var(--c-text);
+    text-decoration: none;
+    transition: color var(--dur-sm) var(--ease-out);
+  }
+
+  .productkaart__naam a:hover {
+    color: var(--c-accent);
+  }
+
+  /* Max. 2 regels, afgekapt met "…" */
+  .productkaart__beschrijving {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0 0 var(--sp-3);
+    color: var(--c-text-muted);
+    font-size: 0.9375rem; /* 15px */
+    line-height: 1.5;
+  }
+
+  .productkaart__prijs {
+    margin: 0 0 var(--sp-4);
+    font-weight: 500;
+    color: var(--c-text);
+  }
+
+  .productkaart__knoppen {
+    display: flex;
+    gap: var(--sp-2);
+    margin-top: auto;
+  }
+
+  .productkaart__allergenen {
+    flex: none;
+    padding-inline: 14px;
+  }
+
+  .productkaart__mandje {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 16px;
+    white-space: nowrap;
+  }
+
+  /* ---- Staten van de mandjeknop (S29/S31) -------------------------------
+     Alle staten liggen op elkaar in één rastercel: de knop is altijd zo
+     breed als de breedste staat en verspringt dus niet. */
+  .mandje-staten {
+    display: grid;
+    min-width: 0;
+  }
+
+  .mandje-staat {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+
+  .mandje-staat--bezig,
+  .mandje-staat--klaar,
+  .productkaart__mandje[data-staat] .mandje-staat--normaal {
+    visibility: hidden;
+  }
+
+  .productkaart__mandje[data-staat='bezig'] .mandje-staat--bezig,
+  .productkaart__mandje[data-staat='toegevoegd'] .mandje-staat--klaar {
+    visibility: visible;
+  }
+
+  /* "✓ Toegevoegd" in pistache-groen (crème tekst, 6:1) */
+  /* "Toegevoegd" in gewone letters: smaller dan kapitalen, past ook in "+ Mandje" */
+  .mandje-staat--klaar {
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  .productkaart__mandje[data-staat='toegevoegd'],
+  .productkaart__mandje[data-staat='toegevoegd']:hover {
+    background: var(--c-success);
+    border-color: var(--c-success);
+    color: var(--c-on-dark);
+  }
+
+  @keyframes mandje-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .productkaart__mandje :global(.mandje-spinner) {
+    animation: mandje-spin 600ms linear infinite;
+  }
+
+  /* ---- Hover- en tik-effecten (S37, design.md §8.4) --------------------- */
+  .productkaart {
+    transition:
+      transform var(--dur-md) var(--ease-out),
+      box-shadow var(--dur-md) var(--ease-out);
+  }
+
+  .productkaart__foto img {
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .productkaart__strik {
+    position: absolute;
+    top: var(--sp-3);
+    right: var(--sp-3);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--c-surface);
+    color: var(--c-accent);
+    box-shadow: var(--sh-1);
+    opacity: 0;
+    transition: opacity var(--dur-md) var(--ease-out);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .productkaart:hover,
+    .productkaart:has(.productkaart__naam a:focus-visible) {
+      transform: translateY(-6px);
+      box-shadow: var(--sh-2);
+    }
+
+    .productkaart:hover .productkaart__foto img,
+    .productkaart:has(.productkaart__naam a:focus-visible) .productkaart__foto img {
+      transform: scale(1.06);
+    }
+
+    .productkaart:hover .productkaart__strik,
+    .productkaart:has(.productkaart__naam a:focus-visible) .productkaart__strik {
+      opacity: 1;
+    }
+  }
+
+  /* Touch: geen lift, wel een korte krimp bij tikken */
+  @media (hover: none) {
+    .productkaart:active {
+      transform: scale(0.98);
+      transition-duration: var(--dur-xs);
+    }
+  }
+
+  /* S39: het i-icoon draait 180° zolang het paneel open is */
+  .productkaart__allergenen :global(.icoon) {
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .productkaart__allergenen[aria-expanded='true'] :global(.icoon) {
+    transform: rotate(180deg);
+  }
+
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  :global(html.minder-beweging) .productkaart,
+  :global(html.minder-beweging) .productkaart__foto img,
+  :global(html.minder-beweging) .productkaart__allergenen :global(.icoon) {
+    transition: none;
+  }
+
+  :global(html.minder-beweging) .productkaart:hover,
+  :global(html.minder-beweging) .productkaart:active,
+  :global(html.minder-beweging) .productkaart:has(.productkaart__naam a:focus-visible) {
+    transform: none;
+  }
+
+  :global(html.minder-beweging) .productkaart:hover .productkaart__foto img {
+    transform: none;
+  }
+
+  :global(html.minder-beweging) .productkaart__mandje :global(.mandje-spinner) {
+    animation: none;
+  }
+
+  /* Smalle kaart: "+ Mandje" (zoals de wireframe) */
+  @container kaart (max-width: 359px) {
+    .productkaart__mandje-voor {
+      display: none;
+    }
+
+    .productkaart__mandje[data-staat] {
+      padding-inline: 10px;
+    }
+  }
+
+  /* Smal: enkel het plus-icoon; de naam staat in aria-label */
+  @container kaart (max-width: 279px) {
+    .productkaart__mandje {
+      flex: 0 0 48px;
+      padding: 0;
+    }
+
+    .productkaart__mandje-tekst {
+      display: none;
+    }
+  }
+
+  /* Heel smal: Allergenen-knop compacter (zonder i-icoon, minder letterafstand) */
+  @container kaart (max-width: 214px) {
+    .productkaart__allergenen {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-inline: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .productkaart__allergenen :global(.icoon) {
+      display: none;
+    }
+  }
+</style>

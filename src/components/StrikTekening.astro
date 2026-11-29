@@ -1,0 +1,79 @@
+---
+/**
+ * Strikje dat zichzelf tekent (design.md §8.8 "formulier verzonden", S25):
+ * lijnstijl, SVG stroke-dashoffset in ca. 900ms. Zonder animatie bij
+ * prefers-reduced-motion. Decoratief (aria-hidden).
+ * De animatie start zodra het element zichtbaar wordt (bv. na `hidden` weg).
+ */
+interface Props {
+  grootte?: number;
+  class?: string;
+}
+
+const { grootte = 96, class: klasse } = Astro.props;
+---
+
+<svg
+  class:list={['strik-tekening', klasse]}
+  width={Math.round((grootte * 32) / 24)}
+  height={grootte}
+  viewBox="0 0 32 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  data-strik-tekening
+>
+  <path pathLength="1" d="M16 12C12.5 6.5 4 3.5 4 9s8.5 4.5 12 3Z" />
+  <path pathLength="1" d="M16 12c3.5-5.5 12-8.5 12-3s-8.5 4.5-12 3Z" />
+  <path pathLength="1" d="m15 13-4 8.5" />
+  <path pathLength="1" d="m17 13 4 8.5" />
+  <circle pathLength="1" cx="16" cy="12" r="1.6" />
+</svg>
+
+<style>
+  .strik-tekening {
+    color: var(--c-accent);
+  }
+
+  /* Met pathLength=1 is één streep zo lang als de hele lijn. De waarden krijgen
+     een eenheid (1px): een getal zonder eenheid wordt in CSS niet aanvaard,
+     waardoor de lijn nooit "getekend" werd (S41). */
+  .strik-tekening :is(path, circle) {
+    stroke-dasharray: 1px;
+    stroke-dashoffset: 0;
+    animation: strik-tekenen 900ms var(--ease-in-out) both;
+  }
+
+  /* Lussen eerst, dan de linten, dan de knoop */
+  .strik-tekening :nth-child(2) {
+    animation-delay: 0ms;
+  }
+
+  .strik-tekening :is(:nth-child(3), :nth-child(4)) {
+    animation-delay: 120ms;
+  }
+
+  .strik-tekening circle {
+    animation-delay: 200ms;
+  }
+
+  @keyframes strik-tekenen {
+    from {
+      stroke-dashoffset: 1px;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  /* Beperkte beweging: het strikje staat er meteen volledig */
+  :global(html.minder-beweging) .strik-tekening :is(path, circle) {
+    animation: none;
+    stroke-dasharray: none;
+  }
+</style>

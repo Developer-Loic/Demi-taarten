@@ -1,0 +1,1009 @@
+---
+/**
+ * Bestellen (design.md §7.5, S23–S25).
+ * - S23: voortgang, formulier (gegevens, afhalen/leveren met adresvelden,
+ *   datum + tijdslot, gelegenheid & wensen, akkoord), validatie met
+ *   samenvatting, glas-kaart "Hoe gaat het verder?".
+ * - S24: overzicht van het mandje (desktop: plakkende glas-kaart; mobiel:
+ *   <details>), of bij een leeg mandje het blok "Wat wil je bestellen?".
+ * - S25: versturen via verstuurFormulier() en bevestigingsstaat.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Knop from '../components/Knop.astro';
+import Icoon from '../components/Icoon.astro';
+import StrikTekening from '../components/StrikTekening.astro';
+import Invoerveld from '../components/formulier/Invoerveld.astro';
+import Keuzelijst from '../components/formulier/Keuzelijst.astro';
+import Keuzekaartjes from '../components/formulier/Keuzekaartjes.astro';
+import Tekstvak from '../components/formulier/Tekstvak.astro';
+import Vinkvak from '../components/formulier/Vinkvak.astro';
+import { site } from '../config/site';
+import { BE_TELEFOON_PATROON } from '../lib/telefoon';
+
+const dagen = site.minBestelTermijnDagen;
+const dagenTekst = `${dagen} ${dagen === 1 ? 'dag' : 'dagen'}`;
+
+// Vroegste datum bij het bouwen; in de browser opnieuw berekend (zetMinDatum).
+const vroegst = new Date();
+vroegst.setDate(vroegst.getDate() + dagen);
+const minDatum = vroegst.toISOString().slice(0, 10);
+
+const gelegenheden = [
+  { waarde: 'verjaardag', tekst: 'Verjaardag' },
+  { waarde: 'huwelijk', tekst: 'Huwelijk' },
+  { waarde: 'babyshower-doop', tekst: 'Babyshower/doop' },
+  { waarde: 'communie-lentefeest', tekst: 'Communie/lentefeest' },
+  { waarde: 'andere', tekst: 'Andere' },
+];
+
+const stappen = [
+  { titel: 'Bevestiging per mail', tekst: 'Demi bekijkt je aanvraag en bevestigt ze zo snel mogelijk per mail.' },
+  { titel: 'Betaling', tekst: 'Je betaalt na de bevestiging, niet online.' },
+  { titel: 'Afhalen of levering', tekst: 'Op de afgesproken dag haal je je bestelling af of wordt ze geleverd.' },
+];
+---
+
+<BaseLayout title="Bestellen – Demi-taarten" description={`Bestel je taart of dessert bij Demi-taarten: kies afhalen of leveren en je gewenste datum, minstens ${site.minBestelTermijnDagen} dagen op voorhand. Je krijgt snel een bevestiging.`}>
+  <div class="bestellen" data-bestellen data-mandje-staat="laden">
+    <div class="container bestellen__kop">
+      <h1 class="bestellen__titel">Bestellen</h1>
+      <ol class="voortgang" aria-label="Voortgang van je bestelling" data-voortgang>
+        {
+          ['Mandje', 'Gegevens', 'Bevestiging'].map((naam, i) => (
+            <li class="voortgang__stap" data-stap={naam.toLowerCase()} aria-current={i === 1 ? 'step' : undefined}>
+              <span class="voortgang__bol" aria-hidden="true">
+                <span class="voortgang__nr">{i + 1}</span>
+                <Icoon naam="vinkje" grootte={14} class="voortgang__vinkje" />
+              </span>
+              <span class="voortgang__naam">{naam}</span>
+              <span class="visually-hidden voortgang__klaar"> (afgerond)</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="container bestellen__inhoud" data-bestel-inhoud>
+      <noscript>
+        <p class="bestellen__noscript">
+          Zet JavaScript aan om online te bestellen, of mail je bestelling naar{' '}
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+        </p>
+      </noscript>
+
+      <div class="samenvatting" role="alert" hidden data-foutsamenvatting>
+        <Icoon naam="fout" grootte={20} />
+        <p>Controleer de gemarkeerde velden</p>
+      </div>
+
+      <form class="bestellen__raster" id="bestelformulier" data-bestelformulier>
+        <!-- S24: overzicht of "Wat wil je bestellen?" (bovenaan op mobiel, rechts op desktop) -->
+        <div class="bestellen__zij">
+          <section class="overzicht glass overzicht--desktop" aria-labelledby="overzicht-titel" data-alleen="gevuld" data-overzicht>
+            <h2 class="label overzicht__titel" id="overzicht-titel">Je bestelling</h2>
+            <ul class="overzicht__lijst" role="list" data-overzicht-lijst></ul>
+            <p class="overzicht__opmerking" hidden data-overzicht-opmerking></p>
+            <dl class="overzicht__som">
+              <div><dt>Levering</dt><dd>n.t.b.</dd></div>
+              <div class="overzicht__totaal"><dt>Totaal</dt><dd data-overzicht-totaal></dd></div>
+            </dl>
+            <a class="tekstlink overzicht__aanpassen" href="/winkelmandje">Mandje aanpassen</a>
+          </section>
+
+          <details class="overzicht-mobiel glass" data-alleen="gevuld" data-overzicht-mobiel>
+            <summary>
+              <span data-overzicht-samenvatting>Toon je bestelling</span>
+              <Icoon naam="chevron-omlaag" grootte={20} class="overzicht-mobiel__pijl" />
+            </summary>
+            <div class="overzicht-mobiel__inhoud">
+              <ul class="overzicht__lijst" role="list" data-overzicht-lijst></ul>
+              <p class="overzicht__opmerking" hidden data-overzicht-opmerking></p>
+              <dl class="overzicht__som">
+                <div><dt>Levering</dt><dd>n.t.b.</dd></div>
+                <div class="overzicht__totaal"><dt>Totaal</dt><dd data-overzicht-totaal></dd></div>
+              </dl>
+              <a class="tekstlink overzicht__aanpassen" href="/winkelmandje">Mandje aanpassen</a>
+            </div>
+          </details>
+
+          <section class="wens glass" aria-labelledby="wens-titel" data-alleen="leeg" data-wens>
+            <h2 class="wens__titel" id="wens-titel">Wat wil je bestellen?</h2>
+            <Tekstvak
+              label="Beschrijf je wens (soort dessert, smaak, aantal personen)"
+              naam="wens"
+              id="wens"
+              verplicht
+              rows={4}
+              foutLeeg="Beschrijf wat je wilt bestellen."
+              placeholder="Bv. een verjaardagstaart met aardbeien voor 12 personen"
+              disabled
+            />
+            <a class="tekstlink" href="/aanbod">Of kies uit het aanbod</a>
+          </section>
+        </div>
+
+        <div class="bestellen__velden">
+          <fieldset class="groep">
+            <legend class="label groep__titel">Jouw gegevens</legend>
+            <div class="rij-2">
+              <Invoerveld label="Naam" naam="naam" verplicht autocomplete="name" foutLeeg="Vul je naam in." />
+              <Invoerveld
+                label="Telefoon"
+                naam="telefoon"
+                type="tel"
+                verplicht
+                pattern={BE_TELEFOON_PATROON}
+                placeholder="Bv. 0470 12 34 56"
+                foutLeeg="Vul je telefoonnummer in."
+              />
+            </div>
+            <Invoerveld label="E-mail" naam="email" type="email" verplicht foutLeeg="Vul je e-mailadres in." />
+          </fieldset>
+
+          <div class="groep">
+            <Keuzekaartjes
+              legende="Afhalen of leveren"
+              naam="levering"
+              gekozen="afhalen"
+              class="groep--keuze"
+              opties={[
+                { waarde: 'afhalen', titel: 'Afhalen', tekst: site.contact.regio },
+                { waarde: 'leveren', titel: 'Leveren', tekst: 'Leveringskost n.t.b.' },
+              ]}
+            />
+            <div class="adres-klap" data-adres-klap>
+            <fieldset class="adres" hidden data-adres>
+              <legend class="visually-hidden">Leveradres</legend>
+              <Invoerveld
+                label="Straat + nummer"
+                naam="straat"
+                verplicht
+                autocomplete="street-address"
+                foutLeeg="Vul je straat en huisnummer in."
+                disabled
+              />
+              <div class="rij-2 rij-2--adres">
+                <Invoerveld
+                  label="Postcode"
+                  naam="postcode"
+                  verplicht
+                  autocomplete="postal-code"
+                  inputmode="numeric"
+                  pattern="[0-9]{4}"
+                  foutLeeg="Vul je postcode in."
+                  disabled
+                />
+                <Invoerveld
+                  label="Gemeente"
+                  naam="gemeente"
+                  verplicht
+                  autocomplete="address-level2"
+                  foutLeeg="Vul je gemeente in."
+                  disabled
+                />
+              </div>
+              <p class="adres__melding">
+                <Icoon naam="info" grootte={18} />
+                <span>Leveringskost: n.t.b., Demi laat dit weten bij de bevestiging.</span>
+              </p>
+            </fieldset>
+            </div>
+          </div>
+
+          <fieldset class="groep">
+            <legend class="label groep__titel">Datum</legend>
+            <div class="rij-2">
+              <Invoerveld
+                label={`Gewenste datum (min. ${dagenTekst} op voorhand)`}
+                naam="datum"
+                type="date"
+                verplicht
+                min={minDatum}
+                data-min-dagen={dagen}
+                foutLeeg="Kies een datum."
+              />
+              <Keuzelijst label="Tijdslot" naam="tijdslot" opties={[...site.tijdsloten]} />
+            </div>
+          </fieldset>
+
+          <fieldset class="groep">
+            <legend class="label groep__titel">Gelegenheid &amp; wensen</legend>
+            <div class="rij-2">
+              <Keuzelijst label="Gelegenheid" naam="gelegenheid" opties={gelegenheden} />
+              <Invoerveld label="Tekst op de taart" naam="tekst" maxlength={60} placeholder="Bv. Proficiat Lien!" />
+            </div>
+            <Tekstvak
+              label="Allergieën/opmerkingen"
+              naam="allergieen"
+              rows={4}
+              placeholder="Bv. zonder noten, of een vraag over de versiering"
+            />
+          </fieldset>
+
+          <Vinkvak naam="voorwaarden" verplicht foutLeeg="Vink aan dat je akkoord gaat met de algemene voorwaarden.">
+            Ik ga akkoord met de <a class="tekstlink" href="/voorwaarden">algemene voorwaarden</a>
+          </Vinkvak>
+
+          <p class="verstuurmelding" hidden data-verstuurmelding></p>
+
+          <Knop type="submit" vol data-verstuur>Verstuur bestelling</Knop>
+        </div>
+      </form>
+
+      <section class="verder glass" aria-labelledby="verder-titel" data-verder>
+        <h2 class="verder__titel" id="verder-titel">Hoe gaat het verder?</h2>
+        <ol class="verder__stappen" role="list">
+          {
+            stappen.map((s, i) => (
+              <li class="verder__stap">
+                <span class="verder__nr" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3 class="verder__stap-titel">
+                    <span class="visually-hidden">Stap {i + 1}: </span>
+                    {s.titel}
+                  </h3>
+                  <p>{s.tekst}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </div>
+
+    <!-- S25: bevestiging na een geslaagde verzending -->
+    <section class="bevestiging" role="status" aria-labelledby="bevestiging-titel" hidden data-bevestiging>
+      <div class="container bevestiging__binnen">
+        <div class="bevestiging__kaart">
+          <StrikTekening grootte={72} />
+          <h2 class="bevestiging__titel" id="bevestiging-titel" tabindex="-1">
+            Bedankt! Je bestelling is <span class="script">goed ontvangen</span>
+          </h2>
+          <dl class="bevestiging__samenvatting" data-bevestiging-samenvatting></dl>
+          <p class="bevestiging__tekst">
+            Demi bevestigt je bestelling zo snel mogelijk per mail. De betaling volgt na die bevestiging.
+          </p>
+          <Knop variant="secundair" href="/">Terug naar home</Knop>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { koppelValidatie, wisFout, zetMinDatum } from '../scripts/formulier';
+  import { verstuurFormulier, type VerstuurOpties } from '../scripts/verstuur-formulier';
+  import { bijWijziging, leegMandje, leesMandje, leesOpmerking, mandjeRegels, subtotaal, type MandjeRegel } from '../scripts/mandje';
+  import { vulBestelOverzicht } from '../scripts/bestel-overzicht';
+  import { bewegingBeperkt, opElkePagina } from '../scripts/pagina';
+  import { formatPrijs } from '../lib/formaat';
+  import { site } from '../config/site';
+
+  opElkePagina((signal) => {
+    const pagina = document.querySelector<HTMLElement>('[data-bestellen]');
+    if (!pagina) return;
+    const form = pagina.querySelector<HTMLFormElement>('[data-bestelformulier]')!;
+    const samenvatting = pagina.querySelector<HTMLElement>('[data-foutsamenvatting]')!;
+    const wens = form.querySelector<HTMLTextAreaElement>('#wens')!;
+    const adres = form.querySelector<HTMLFieldSetElement>('[data-adres]')!;
+    const adresKlap = form.querySelector<HTMLElement>('[data-adres-klap]');
+    const knop = form.querySelector<HTMLButtonElement>('[data-verstuur]')!;
+    const melding = form.querySelector<HTMLElement>('[data-verstuurmelding]')!;
+    const stap = (naam: string) => pagina.querySelector<HTMLElement>(`[data-stap="${naam}"]`)!;
+
+    const vanaf = (bedrag: number) => `vanaf ${formatPrijs(bedrag)}`;
+
+    /* ---- S24: overzicht van het mandje --------------------------------- */
+    let regels: MandjeRegel[] = [];
+
+    function toonMandje() {
+      regels = vulBestelOverzicht(pagina!, mandjeRegels(leesMandje()));
+      const leeg = regels.length === 0;
+      pagina!.dataset.mandjeStaat = leeg ? 'leeg' : 'gevuld';
+      stap('mandje').classList.toggle('is-klaar', !leeg);
+      wens.disabled = !leeg;
+      if (!leeg) wisFout(wens);
+    }
+
+    toonMandje();
+    const afmelden = bijWijziging(() => {
+      if (!pagina.querySelector<HTMLElement>('[data-bevestiging]')!.hidden) return;
+      toonMandje();
+    });
+    signal.addEventListener('abort', afmelden);
+
+    /* ---- S23: afhalen of leveren (S37: schuift zacht open/dicht) ---------- */
+    let klapTimer = 0;
+    function toonAdres(animeer: boolean) {
+      const leveren = form.querySelector<HTMLInputElement>('input[name="levering"]:checked')?.value === 'leveren';
+      for (const veld of adres.querySelectorAll<HTMLInputElement>('input')) {
+        veld.disabled = !leveren;
+        if (!leveren) wisFout(veld);
+      }
+      clearTimeout(klapTimer);
+      if (!adresKlap || !animeer || bewegingBeperkt()) {
+        adres.hidden = !leveren;
+        adresKlap?.classList.toggle('is-open', leveren);
+        return;
+      }
+      if (leveren) {
+        adres.hidden = false;
+        void adresKlap.offsetHeight; // dichte staat vastleggen
+        adresKlap.classList.add('is-open');
+      } else {
+        adresKlap.classList.remove('is-open');
+        klapTimer = window.setTimeout(() => {
+          if (!adresKlap.classList.contains('is-open')) adres.hidden = true;
+        }, 320);
+      }
+    }
+    form.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).name === 'levering') toonAdres(true);
+    });
+    toonAdres(false);
+
+    /* ---- S23: datum ------------------------------------------------------ */
+    const datum = form.querySelector<HTMLInputElement>('input[name="datum"]')!;
+    zetMinDatum(datum, Number(datum.dataset.minDagen ?? site.minBestelTermijnDagen));
+
+    /* ---- S25: versturen --------------------------------------------------- */
+    const keuzeTekst = (naam: string) => {
+      const select = form.querySelector<HTMLSelectElement>(`select[name="${naam}"]`)!;
+      return select.value ? select.selectedOptions[0].textContent!.trim() : '';
+    };
+    const waarde = (naam: string) => (form.elements.namedItem(naam) as HTMLInputElement | null)?.value.trim() ?? '';
+    const alsDatum = (iso: string) => iso.split('-').reverse().join('/');
+
+    function zetMelding(soort: 'fout' | 'info', inhoud: Node[]) {
+      melding.hidden = false;
+      melding.dataset.soort = soort;
+      melding.setAttribute('role', soort === 'fout' ? 'alert' : 'status');
+      melding.replaceChildren(...inhoud);
+    }
+
+    function toonBevestiging(gegevens: Record<string, string>) {
+      const dl = pagina!.querySelector<HTMLElement>('[data-bevestiging-samenvatting]')!;
+      dl.replaceChildren(
+        ...Object.entries(gegevens).flatMap(([term, uitleg]) => {
+          const dt = document.createElement('dt');
+          dt.textContent = term;
+          const dd = document.createElement('dd');
+          dd.textContent = uitleg;
+          return [dt, dd];
+        }),
+      );
+      pagina!.querySelector<HTMLElement>('[data-bestel-inhoud]')!.hidden = true;
+      stap('mandje').classList.toggle('is-klaar', true);
+      stap('gegevens').classList.add('is-klaar');
+      stap('gegevens').removeAttribute('aria-current');
+      stap('bevestiging').setAttribute('aria-current', 'step');
+      pagina!.querySelector<HTMLElement>('[data-bevestiging]')!.hidden = false;
+      window.scrollTo({ top: 0 });
+      pagina!.querySelector<HTMLElement>('#bevestiging-titel')!.focus();
+    }
+
+    let bezig = false;
+
+    async function verstuur() {
+      if (bezig) return;
+      bezig = true;
+      samenvatting.hidden = true;
+      melding.hidden = true;
+      const knopTekst = knop.textContent;
+      knop.disabled = true;
+      knop.textContent = 'Bezig met versturen…';
+      form.setAttribute('aria-busy', 'true');
+
+      const leveren = (form.elements.namedItem('levering') as RadioNodeList).value === 'leveren';
+      // Vast vastleggen: na leegMandje() wordt `regels` leeg.
+      const besteld = regels;
+      const naam = waarde('naam');
+      const adresTekst = leveren ? `${waarde('straat')}, ${waarde('postcode')} ${waarde('gemeente')}` : '';
+      const producten = regels.map((r) => `${r.aantal}× ${r.product.naam} (${vanaf(r.product.prijsVanaf)} per stuk)`);
+      const totaal = regels.length ? vanaf(subtotaal(regels)) : 'n.t.b. (op maat)';
+      const opmerking = leesOpmerking().trim();
+      const datumTekst = alsDatum(waarde('datum'));
+      const tijdslot = keuzeTekst('tijdslot');
+
+      const gegevens = {
+        naam,
+        telefoon: waarde('telefoon'),
+        email: waarde('email'),
+        levering: leveren ? 'Leveren' : 'Afhalen',
+        adres: adresTekst,
+        datum: datumTekst,
+        tijdslot,
+        gelegenheid: keuzeTekst('gelegenheid'),
+        tekstOpTaart: waarde('tekst'),
+        allergieen: waarde('allergieen'),
+        producten: regels.length ? producten : [],
+        opMaat: regels.length ? '' : waarde('wens'),
+        opmerking,
+        totaal,
+        voorwaarden: 'akkoord',
+      };
+
+      // Testhaken (enkel in de tests gezet): eindpunt en het openen van mailto.
+      const w = window as { demiFormulierEindpunt?: string; demiOpenMailto?: (url: string) => void };
+      const opties: VerstuurOpties = { onderwerp: `Bestelling via de website – ${naam}` };
+      if (w.demiFormulierEindpunt) opties.eindpunt = w.demiFormulierEindpunt;
+      if (w.demiOpenMailto) opties.openMailto = w.demiOpenMailto;
+
+      const resultaat = await verstuurFormulier('bestelling', gegevens, opties);
+
+      knop.disabled = false;
+      knop.textContent = knopTekst;
+      form.removeAttribute('aria-busy');
+      bezig = false;
+
+      if (resultaat.ok && resultaat.via === 'post') {
+        leegMandje();
+        toonBevestiging({
+          Bestelling: besteld.length
+            ? besteld.map((r) => `${r.aantal}× ${r.product.naam}`).join(', ')
+            : `Op maat: ${gegevens.opMaat}`,
+          Datum: tijdslot ? `${datumTekst}, ${tijdslot}` : datumTekst,
+          [leveren ? 'Leveren' : 'Afhalen']: leveren ? adresTekst : site.contact.regio,
+        });
+      } else if (resultaat.ok) {
+        zetMelding('info', [
+          document.createTextNode('Je mailprogramma werd geopend. Verstuur de mail om je bestelling te plaatsen.'),
+        ]);
+      } else {
+        const link = document.createElement('a');
+        link.href = `mailto:${site.contact.email}`;
+        link.className = 'tekstlink';
+        link.textContent = site.contact.email;
+        zetMelding('fout', [
+          document.createTextNode('Er ging iets mis bij het versturen. Probeer opnieuw of mail naar '),
+          link,
+          document.createTextNode('.'),
+        ]);
+      }
+    }
+
+    koppelValidatie(form, {
+      bijOngeldig: () => {
+        melding.hidden = true;
+        samenvatting.hidden = false;
+      },
+      bijGeldig: () => {
+        void verstuur();
+      },
+    });
+  });
+</script>
+
+<style>
+  .bestellen {
+    padding-block: var(--sp-6) var(--sp-8);
+  }
+
+  .bestellen:not([data-mandje-staat='leeg']) [data-alleen='leeg'],
+  .bestellen:not([data-mandje-staat='gevuld']) [data-alleen='gevuld'] {
+    display: none;
+  }
+
+  .bestellen__titel {
+    margin-bottom: var(--sp-4);
+  }
+
+  .bestellen__noscript {
+    padding: var(--sp-5);
+    border-radius: var(--r-lg);
+    background: var(--c-powder);
+  }
+
+  /* ---- Voortgang ① ─ ② ─ ③ --------------------------------------------- */
+  .voortgang {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) 6px;
+    margin: 0 0 var(--sp-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .voortgang__stap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .voortgang__stap + .voortgang__stap::before {
+    content: '';
+    width: clamp(12px, 3vw, 48px);
+    height: 1px;
+    background: var(--c-nude);
+  }
+
+  .voortgang__bol {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid var(--c-nude);
+    border-radius: 50%;
+    background: var(--c-surface);
+    font-weight: 500;
+  }
+
+  .voortgang__bol > * {
+    grid-area: 1 / 1;
+  }
+
+  .voortgang__bol :global(.voortgang__vinkje),
+  .voortgang__klaar {
+    display: none;
+  }
+
+  .voortgang__stap[aria-current='step'] {
+    color: var(--c-text);
+    font-weight: 500;
+  }
+
+  .voortgang__stap[aria-current='step'] .voortgang__bol {
+    border-color: var(--c-accent);
+    background: var(--c-accent);
+    color: var(--c-on-dark);
+  }
+
+  .voortgang__stap.is-klaar {
+    color: var(--c-text);
+  }
+
+  .voortgang__stap.is-klaar .voortgang__bol {
+    border-color: var(--c-accent);
+    color: var(--c-accent);
+  }
+
+  .voortgang__stap.is-klaar .voortgang__nr {
+    display: none;
+  }
+
+  .voortgang__stap.is-klaar :global(.voortgang__vinkje) {
+    display: block;
+  }
+
+  .voortgang__stap.is-klaar .voortgang__klaar {
+    display: inline;
+  }
+
+  /* ---- Foutsamenvatting --------------------------------------------------- */
+  .samenvatting {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-5);
+    padding: var(--sp-4) var(--sp-5);
+    border: 1.5px solid var(--c-error);
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+    color: var(--c-error);
+    font-weight: 500;
+  }
+
+  .samenvatting[hidden] {
+    display: none;
+  }
+
+  .samenvatting p {
+    margin: 0;
+  }
+
+  /* ---- Raster: formulier + overzicht ---------------------------------- */
+  .bestellen__raster {
+    display: grid;
+    gap: var(--sp-6);
+    align-items: start;
+  }
+
+  .groep {
+    min-width: 0;
+    margin: 0 0 var(--sp-6);
+    padding: 0;
+    border: 0;
+  }
+
+  .groep__titel,
+  .groep :global(.groep--keuze > legend) {
+    display: block;
+    width: 100%;
+    margin-bottom: var(--sp-4);
+    padding: 0 0 var(--sp-2);
+    border-bottom: 1px solid var(--c-nude);
+    font-family: var(--ff-body);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-text);
+  }
+
+  .rij-2 {
+    display: grid;
+    gap: 0 var(--sp-4);
+  }
+
+  .adres {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .adres[hidden] {
+    display: none;
+  }
+
+  /* S37: de adresvelden schuiven zacht open/dicht (grid-template-rows, 300ms) */
+  .adres-klap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms var(--ease-in-out);
+  }
+
+  .adres-klap.is-open {
+    grid-template-rows: 1fr;
+  }
+
+  /* Wat ruimte rond de velden, zodat focusrand en focusring niet afgeknipt worden */
+  .adres-klap > .adres {
+    min-height: 0;
+    margin: -6px;
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  :global(html.minder-beweging) .adres-klap {
+    transition: none;
+  }
+
+  .adres__melding {
+    display: flex;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-2);
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .adres__melding :global(.icoon) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--c-accent);
+  }
+
+  .verstuurmelding {
+    margin: 0 0 var(--sp-5);
+    padding: var(--sp-4) var(--sp-5);
+    border-radius: var(--r-md);
+    background: var(--c-powder);
+    color: var(--c-text);
+  }
+
+  .verstuurmelding[data-soort='fout'] {
+    border: 1.5px solid var(--c-error);
+    background: var(--c-surface);
+    color: var(--c-error);
+  }
+
+  .verstuurmelding[hidden] {
+    display: none;
+  }
+
+  /* ---- Overzicht (S24) ---------------------------------------------------- */
+  .overzicht,
+  .wens {
+    padding: var(--sp-5);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+  }
+
+  .overzicht--desktop {
+    display: none;
+  }
+
+  .overzicht__titel {
+    margin: 0 0 var(--sp-4);
+    color: var(--c-text);
+  }
+
+  .overzicht__lijst {
+    display: grid;
+    gap: var(--sp-3);
+    margin: 0 0 var(--sp-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .overzicht__lijst :global(.overzicht__item) {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: var(--sp-3);
+    align-items: center;
+  }
+
+  .overzicht__lijst :global(img) {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--r-sm);
+    object-fit: cover;
+    background: var(--c-powder);
+  }
+
+  .overzicht__lijst :global(p) {
+    margin: 0;
+  }
+
+  .overzicht__lijst :global(.overzicht__naam) {
+    font-family: var(--ff-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .overzicht__lijst :global(.overzicht__detail),
+  .overzicht__opmerking {
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .overzicht__opmerking {
+    margin: 0 0 var(--sp-4);
+    font-style: italic;
+  }
+
+  .overzicht__som {
+    margin: 0 0 var(--sp-4);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--c-nude);
+  }
+
+  .overzicht__som div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding-block: var(--sp-1);
+  }
+
+  .overzicht__som dt,
+  .overzicht__som dd {
+    margin: 0;
+  }
+
+  .overzicht__totaal {
+    font-family: var(--ff-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .overzicht__aanpassen {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Mobiel: ingeklapte <details> */
+  .overzicht-mobiel {
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+  }
+
+  .overzicht-mobiel summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: 56px;
+    padding: var(--sp-3) var(--sp-5);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .overzicht-mobiel summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .overzicht-mobiel :global(.overzicht-mobiel__pijl) {
+    flex: none;
+    color: var(--c-accent);
+  }
+
+  .overzicht-mobiel[open] :global(.overzicht-mobiel__pijl) {
+    transform: rotate(180deg);
+  }
+
+  .overzicht-mobiel__inhoud {
+    padding: 0 var(--sp-5) var(--sp-4);
+  }
+
+  .wens__titel {
+    font-size: var(--fs-h3);
+    font-weight: 600;
+  }
+
+  .wens :global(.veld) {
+    margin-bottom: var(--sp-3);
+  }
+
+  .wens .tekstlink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* ---- Hoe gaat het verder? -------------------------------------------- */
+  .verder {
+    margin-top: var(--sp-8);
+    padding: var(--sp-5);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+  }
+
+  .verder__titel {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .verder__stappen {
+    display: grid;
+    gap: var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .verder__stap {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .verder__nr {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--c-powder);
+    color: var(--c-accent);
+    font-family: var(--ff-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .verder__stap-titel {
+    margin: 4px 0 var(--sp-1);
+    font-size: 1.125rem;
+  }
+
+  .verder__stap p {
+    margin: 0;
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  /* ---- Bevestiging (S25) ------------------------------------------------- */
+  .bevestiging[hidden] {
+    display: none;
+  }
+
+  .bevestiging__kaart {
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-4);
+    max-width: 720px;
+    margin-inline: auto;
+    padding: var(--sp-7) var(--sp-5);
+    border-radius: var(--r-lg);
+    background: var(--c-powder);
+    text-align: center;
+  }
+
+  .bevestiging__titel {
+    margin: 0;
+  }
+
+  .bevestiging__titel:focus {
+    outline: none;
+  }
+
+  .bevestiging__samenvatting {
+    display: grid;
+    gap: var(--sp-1);
+    width: 100%;
+    max-width: 52ch;
+    margin: 0;
+    padding: var(--sp-4) var(--sp-5);
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .bevestiging__samenvatting :global(dt) {
+    font-family: var(--ff-body);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+  }
+
+  .bevestiging__samenvatting :global(dd) {
+    margin: 0 0 var(--sp-2);
+  }
+
+  .bevestiging__tekst {
+    max-width: 52ch;
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .bestellen {
+      padding-block: var(--sp-8) var(--sp-9);
+    }
+
+    .voortgang,
+    .voortgang__stap {
+      gap: var(--sp-2);
+    }
+
+    .voortgang__stap {
+      font-size: var(--fs-small);
+    }
+
+    .rij-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rij-2--adres {
+      grid-template-columns: 160px minmax(0, 1fr);
+    }
+
+    .verder {
+      padding: var(--sp-6);
+    }
+
+    .verder__stappen {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-5);
+    }
+
+    .bevestiging__kaart {
+      padding: var(--sp-8) var(--sp-7);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bestellen__raster {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: var(--sp-8);
+    }
+
+    .bestellen__zij {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: calc(var(--header-h-compact) + var(--sp-5));
+    }
+
+    .bestellen__velden {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .overzicht--desktop {
+      display: block;
+    }
+
+    .bestellen:not([data-mandje-staat='gevuld']) .overzicht--desktop,
+    .overzicht-mobiel {
+      display: none;
+    }
+  }
+</style>

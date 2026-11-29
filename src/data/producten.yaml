@@ -1,0 +1,210 @@
+# ============================================================================
+# Producten – Demi-taarten
+# VOORBEELD – vervangen door echte producten, prijzen, ingrediënten en foto's.
+#
+# Velden per product:
+#   naam          Naam zoals op de website
+#   slug          Unieke korte naam voor in de URL (kleine letters, koppeltekens)
+#   categorie     cakes | brookies | cupcakes | taarten | overige
+#   beschrijving  Korte tekst (max. 160 tekens)
+#   prijsVanaf    "Vanaf"-prijs in euro (getal, bv. 32 of 24.5)
+#   porties       Tekst, bv. "8–10 pers." of "doos van 6"
+#   foto          Pad naar de foto (verhouding 4:5), relatief t.o.v. dit bestand
+#   fotoAlt       Beschrijving van de foto (voor schermlezers)
+#   labels        Optioneel: bestseller, vegan, glutenvrij
+#   favoriet      true = tonen bij "Onze favorieten" op Home
+#   ingredienten  Lijst. Bevat een ingrediënt een allergeen, schrijf dan
+#                 { naam: ..., allergeen: ... } – het wordt dan vet getoond.
+#   allergenen    Allergenen die het product BEVAT
+#   sporen        Allergenen waarvan het product sporen KAN bevatten
+#
+# Allergenen (sleutels): gluten, schaaldieren, eieren, vis, pindas, soja, melk,
+#   noten, selderij, mosterd, sesamzaad, sulfiet, lupine, weekdieren
+# ============================================================================
+
+- naam: Framboos-pistache cake
+  slug: framboos-pistache-cake
+  categorie: cakes
+  beschrijving: Luchtige biscuit met pistachecrème, verse frambozen en een vleugje vanille.
+  prijsVanaf: 32
+  porties: 8–10 pers.
+  foto: ../assets/producten/framboos-pistache-cake.svg
+  fotoAlt: Ronde framboos-pistache cake met verse frambozen en gehakte pistachenoten op een taartplateau
+  labels: [bestseller]
+  favoriet: true
+  ingredienten:
+    - { naam: bloem (tarwe), allergeen: gluten }
+    - { naam: boter, allergeen: melk }
+    - suiker
+    - { naam: eieren, allergeen: eieren }
+    - { naam: pistache, allergeen: noten }
+    - frambozen
+    - { naam: room, allergeen: melk }
+    - vanille
+  allergenen: [gluten, eieren, melk, noten]
+  sporen: []
+
+- naam: Citroen-yoghurtcake
+  slug: citroen-yoghurtcake
+  categorie: cakes
+  beschrijving: Frisse, smeuïge cake met Griekse yoghurt, citroenrasp en een krokant suikerglazuur.
+  prijsVanaf: 26
+  porties: 8–10 pers.
+  foto: ../assets/producten/citroen-yoghurtcake.svg
+  fotoAlt: Langwerpige citroencake met wit glazuur en schijfjes citroen
+  labels: []
+  favoriet: false
+  ingredienten:
+    - { naam: bloem (tarwe), allergeen: gluten }
+    - { naam: Griekse yoghurt, allergeen: melk }
+    - { naam: eieren, allergeen: eieren }
+    - suiker
+    - zonnebloemolie
+    - citroen
+    - bakpoeder
+  allergenen: [gluten, eieren, melk]
+  sporen: [noten]
+
+- naam: Klassieke brookies
+  slug: klassieke-brookies
+  categorie: brookies
+  beschrijving: Het beste van brownie en koekje in één, met stukjes pure chocolade en een zachte kern.
+  prijsVanaf: 24
+  porties: doos van 6
+  foto: ../assets/producten/klassieke-brookies.svg
+  fotoAlt: Zes brookies met stukjes chocolade gestapeld in een roze taartdoos
+  labels: [bestseller]
+  favoriet: true
+  ingredienten:
+    - { naam: pure chocolade (met sojalecithine), allergeen: soja }
+    - { naam: boter, allergeen: melk }
+    - bruine suiker
+    - { naam: eieren, allergeen: eieren }
+    - { naam: bloem (tarwe), allergeen: gluten }
+    - cacao
+    - zeezout
+  allergenen: [gluten, eieren, soja, melk]
+  sporen: [noten]
+
+- naam: Vegan brookies
+  slug: vegan-brookies
+  categorie: brookies
+  beschrijving: Volledig plantaardige brookies met pure chocolade en een snufje zeezout.
+  prijsVanaf: 26
+  porties: doos van 6
+  foto: ../assets/producten/vegan-brookies.svg
+  fotoAlt: Vegan brookies met zeezoutvlokken op bakpapier
+  labels: [vegan]
+  favoriet: false
+  ingredienten:
+    - { naam: bloem (tarwe), allergeen: gluten }
+    - { naam: pure chocolade (met sojalecithine), allergeen: soja }
+    - kokosolie
+    - rietsuiker
+    - { naam: sojadrink, allergeen: soja }
+    - cacao
+    - zeezout
+  allergenen: [gluten, soja]
+  sporen: [melk, noten]
+
+- naam: Red velvet cupcakes
+  slug: red-velvet-cupcakes
+  categorie: cupcakes
+  beschrijving: Fluweelzachte rode cupcakes met een romige topping van roomkaas.
+  prijsVanaf: 21
+  porties: doos van 6
+  foto: ../assets/producten/red-velvet-cupcakes.svg
+  fotoAlt: Zes red velvet cupcakes met een witte roomkaastopping
+  labels: []
+  favoriet: true
+  ingredienten:
+    - { naam: bloem (tarwe), allergeen: gluten }
+    - suiker
+    - { naam: karnemelk, allergeen: melk }
+    - { naam: eieren, allergeen: eieren }
+    - { naam: roomkaas, allergeen: melk }
+    - { naam: boter, allergeen: melk }
+    - cacao
+    - natuurlijke kleurstof (bietensap)
+  allergenen: [gluten, eieren, melk]
+  sporen: []
+
+- naam: Aardbeien-verjaardagstaart
+  slug: aardbeien-verjaardagstaart
+  categorie: taarten
+  beschrijving: Feestelijke laagjestaart met vanillebiscuit, mascarponecrème en verse aardbeien.
+  prijsVanaf: 45
+  porties: 12–15 pers.
+  foto: ../assets/producten/aardbeien-verjaardagstaart.svg
+  fotoAlt: Hoge laagjestaart met verse aardbeien, eetbare bloemen en een kaarsje
+  labels: [bestseller]
+  favoriet: true
+  ingredienten:
+    - { naam: bloem (tarwe), allergeen: gluten }
+    - { naam: eieren, allergeen: eieren }
+    - suiker
+    - { naam: mascarpone, allergeen: melk }
+    - { naam: room, allergeen: melk }
+    - aardbeien
+    - vanille
+  allergenen: [gluten, eieren, melk]
+  sporen: [noten]
+
+- naam: Glutenvrije chocoladetaart
+  slug: glutenvrije-chocoladetaart
+  categorie: taarten
+  beschrijving: Intens smeuïge chocoladetaart op basis van amandelmeel, zonder gluten.
+  prijsVanaf: 42
+  porties: 10–12 pers.
+  foto: ../assets/producten/glutenvrije-chocoladetaart.svg
+  fotoAlt: Donkere chocoladetaart bestrooid met cacao en versierd met frambozen
+  labels: [glutenvrij]
+  favoriet: false
+  ingredienten:
+    - pure chocolade
+    - { naam: boter, allergeen: melk }
+    - { naam: eieren, allergeen: eieren }
+    - { naam: amandelmeel, allergeen: noten }
+    - suiker
+    - cacao
+  allergenen: [eieren, melk, noten]
+  sporen: [soja]
+
+- naam: Tiramisu in potjes
+  slug: tiramisu-potjes
+  categorie: overige
+  beschrijving: Klassieke tiramisu met espresso en mascarpone, handig verdeeld in glazen potjes.
+  prijsVanaf: 18
+  porties: 4 potjes
+  foto: ../assets/producten/tiramisu-potjes.svg
+  fotoAlt: Vier glazen potjes tiramisu bestrooid met cacaopoeder
+  labels: []
+  favoriet: false
+  ingredienten:
+    - { naam: mascarpone, allergeen: melk }
+    - { naam: eieren, allergeen: eieren }
+    - { naam: lange vingers (tarwe), allergeen: gluten }
+    - suiker
+    - espresso
+    - cacao
+  allergenen: [gluten, eieren, melk]
+  sporen: []
+
+- naam: Vegan chocolademousse
+  slug: vegan-chocolademousse
+  categorie: overige
+  beschrijving: Luchtige plantaardige chocolademousse met kokosroom, vegan én glutenvrij.
+  prijsVanaf: 16
+  porties: 4 potjes
+  foto: ../assets/producten/vegan-chocolademousse.svg
+  fotoAlt: Vier potjes chocolademousse met een toefje kokosroom en chocoladeschilfers
+  labels: [vegan, glutenvrij]
+  favoriet: false
+  ingredienten:
+    - pure chocolade (zonder melk)
+    - kokosroom
+    - { naam: zijden tofu, allergeen: soja }
+    - ahornsiroop
+    - vanille
+  allergenen: [soja]
+  sporen: [noten]

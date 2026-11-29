@@ -1,0 +1,180 @@
+---
+/**
+ * Instagram-sectie (design.md §6.7, S11): eyebrow, accountnaam, 6 tegels
+ * (foto of tekst) en een volg-knop. Statisch: geen scripts of cookies van
+ * Instagram, enkel gewone links die in een nieuw tabblad openen.
+ * Tegels: src/data/instagram.ts.
+ */
+import { Image } from 'astro:assets';
+import { site } from '../config/site';
+import { instagramTegels } from '../data/instagram';
+import Icoon from './Icoon.astro';
+import Knop from './Knop.astro';
+
+interface Props {
+  /** Kopniveau van de accountnaam (standaard 2). */
+  kopNiveau?: 2 | 3;
+  /** id van de kop (uniek per pagina). */
+  id?: string;
+  class?: string;
+}
+
+const { kopNiveau = 2, id = 'instagram-titel', class: klasse } = Astro.props;
+const Kop = `h${kopNiveau}` as 'h2' | 'h3';
+---
+
+<section class:list={['instagram', klasse]} aria-labelledby={id} data-instagram>
+  <div class="container">
+    <p class="eyebrow instagram__eyebrow">Volg mijn baksels</p>
+    <Kop class="instagram__account" id={id}>{site.instagram.naam}</Kop>
+
+    <ul class="instagram__raster" role="list" data-reveal-stagger>
+      {
+        instagramTegels.map((tegel) =>
+          tegel.soort === 'foto' ? (
+            <li>
+              <a class="ig-tegel ig-tegel--foto" href={tegel.url} target="_blank" rel="noopener" data-ig-tegel="foto">
+                <Image src={tegel.foto} alt={tegel.alt} width={400} height={400} loading="lazy" decoding="async" />
+                <span class="ig-tegel__laag" aria-hidden="true">
+                  <Icoon naam="instagram" grootte={32} />
+                </span>
+                <span class="visually-hidden">(opent in een nieuw tabblad)</span>
+              </a>
+            </li>
+          ) : (
+            <li>
+              <div class:list={['ig-tegel', 'ig-tegel--tekst', `ig-tegel--${tegel.kleur}`]} data-ig-tegel="tekst">
+                <p class="ig-tegel__quote">{tegel.tekst}</p>
+                <Icoon naam="strikje" grootte={18} class="ig-tegel__strik" />
+              </div>
+            </li>
+          ),
+        )
+      }
+    </ul>
+
+    <Knop variant="secundair" href={site.instagram.url} target="_blank" rel="noopener" data-ig-volg>
+      <Icoon naam="instagram" grootte={20} />
+      Volg mij op Instagram
+      <span class="visually-hidden">(opent in een nieuw tabblad)</span>
+    </Knop>
+  </div>
+</section>
+
+<style>
+  .instagram {
+    padding-block: var(--sp-8);
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
+    .instagram {
+      padding-block: var(--sp-9);
+    }
+  }
+
+  .instagram__eyebrow {
+    margin: 0 0 var(--sp-2);
+  }
+
+  .instagram__account {
+    margin: 0 0 var(--sp-6);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  /* 2×3 op mobiel, 3×2 vanaf 768px, 6 op één rij vanaf 1024px */
+  .instagram__raster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 var(--sp-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .instagram__raster {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .instagram__raster {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .ig-tegel {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    border-radius: var(--r-md);
+    overflow: hidden;
+  }
+
+  .ig-tegel--foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-md) var(--ease-out);
+  }
+
+  /* Framboos laag (40%) met crème Instagram-icoon */
+  .ig-tegel__laag {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(158, 74, 90, 0.4);
+    color: var(--c-on-dark);
+    opacity: 0;
+    transition: opacity var(--dur-md) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .ig-tegel--foto:hover img {
+      transform: scale(1.05);
+    }
+
+    .ig-tegel--foto:hover .ig-tegel__laag {
+      opacity: 1;
+    }
+  }
+
+  .ig-tegel--foto:focus-visible .ig-tegel__laag {
+    opacity: 1;
+  }
+
+  /* Tekst-tegels */
+  .ig-tegel--tekst {
+    place-content: center;
+    justify-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-4);
+  }
+
+  .ig-tegel--poeder {
+    background: var(--c-powder);
+    color: var(--c-text);
+  }
+
+  .ig-tegel--groen {
+    background: var(--c-green);
+    color: var(--c-on-dark);
+  }
+
+  .ig-tegel__quote {
+    margin: 0;
+    font-family: var(--ff-heading);
+    font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .ig-tegel--tekst :global(.ig-tegel__strik) {
+    color: var(--c-rose-deco);
+  }
+</style>

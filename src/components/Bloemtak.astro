@@ -1,0 +1,84 @@
+---
+/**
+ * Bloemtak-lijntekening (design.md §4 Ornamenten, S08): rozentakje in
+ * lichtroze op 40% opacity, voor in de hoeken van een sectie.
+ * Zet `class="bloemtak-vlak"` (global.css) op de sectie: die krijgt
+ * position: relative en overflow: hidden. Decoratief: aria-hidden.
+ */
+interface Props {
+  hoek?: 'linksboven' | 'rechtsboven' | 'linksonder' | 'rechtsonder';
+  /** Breedte in px (standaard 180). */
+  grootte?: number;
+  class?: string;
+}
+
+const { hoek = 'linksboven', grootte = 180, class: klasse } = Astro.props;
+---
+
+<svg
+  class:list={['bloemtak', `bloemtak--${hoek}`, klasse]}
+  style={`--bloemtak-grootte: ${grootte}px`}
+  viewBox="0 0 180 180"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  data-ornament="bloemtak"
+>
+  <!-- Stengel vanuit de hoek -->
+  <path d="M2 6C34 14 62 34 82 62s38 58 70 78" />
+  <path d="M60 40c10-18 4-30-6-36" />
+  <path d="M104 98c18-4 30 2 38 14" />
+  <!-- Blaadjes -->
+  <path d="M26 12c4-12 18-16 28-10-6 10-18 14-28 10Z" />
+  <path d="M26 12c8 2 18 0 28-10" />
+  <path d="M44 28c-12 2-22 12-20 24 12-2 20-12 20-24Z" />
+  <path d="M72 50c12-8 26-6 32 4-10 8-24 6-32-4Z" />
+  <path d="M86 74c-12 4-18 16-14 26 12-4 18-14 14-26Z" />
+  <path d="M120 112c4-12 16-18 28-14-4 12-16 18-28 14Z" />
+  <path d="M124 124c-10 6-14 18-8 28 10-6 14-18 8-28Z" />
+  <!-- Roosje aan het uiteinde -->
+  <circle cx="160" cy="150" r="14" />
+  <path d="M160 142c5 0 8 4 7 8s-6 6-9 4-3-7 0-9 7 0 7 3" />
+  <path d="M148 158c4 6 14 8 20 2" />
+  <!-- Knopje -->
+  <path d="M54 4c-4-6 0-12 6-10 2 6-2 10-6 10Z" />
+</svg>
+
+<style>
+  .bloemtak {
+    position: absolute;
+    z-index: -1;
+    width: var(--bloemtak-grootte);
+    height: var(--bloemtak-grootte);
+    color: var(--c-rose-deco);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .bloemtak--linksboven {
+    top: 0;
+    left: 0;
+  }
+
+  .bloemtak--rechtsboven {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  .bloemtak--linksonder {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  .bloemtak--rechtsonder {
+    bottom: 0;
+    right: 0;
+    transform: scale(-1, -1);
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+/**
+ * USP-balk (design.md §6.5 USP-kaart, S14): 4 items met een framboos
+ * lijn-icoon van 40px, een label in kapitalen en een korte tekst.
+ * Desktop: één rij met verticale nude scheidingslijnen. Mobiel: 2×2.
+ */
+import Icoon, { type IcoonNaam } from '../Icoon.astro';
+
+const usps: { icoon: IcoonNaam; label: string; tekst: string }[] = [
+  { icoon: 'huis', label: 'Huisgemaakt', tekst: 'Vers gebakken in mijn eigen keuken.' },
+  { icoon: 'blad', label: 'Verse ingrediënten', tekst: 'Echte boter, verse eieren en seizoensfruit.' },
+  { icoon: 'sterretjes', label: 'Op maat', tekst: 'Smaak, formaat en decoratie naar jouw wens.' },
+  { icoon: 'bestelwagen', label: 'Afhalen/levering', tekst: 'Haal zelf af of laat aan huis leveren.' },
+];
+---
+
+<section class="usp" aria-label="Waarom Demi-taarten" data-usp-balk>
+  <div class="container">
+    <ul class="usp__lijst" role="list" data-reveal-stagger>
+      {
+        usps.map((u) => (
+          <li class="usp__item" data-usp>
+            <Icoon naam={u.icoon} grootte={40} class="usp__icoon" />
+            <p class="label usp__label">{u.label}</p>
+            <p class="usp__tekst">{u.tekst}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .usp {
+    padding-block: 0 var(--sp-8);
+  }
+
+  .usp__lijst {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6) var(--sp-4);
+    margin: 0;
+    padding: var(--sp-6) 0 0;
+    list-style: none;
+    border-top: 1px solid var(--c-nude);
+    text-align: center;
+  }
+
+  .usp__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .usp :global(.usp__icoon) {
+    color: var(--c-accent);
+    margin-bottom: var(--sp-3);
+  }
+
+  .usp__label {
+    margin: 0 0 var(--sp-1);
+    color: var(--c-text);
+  }
+
+  .usp__tekst {
+    margin: 0;
+    max-width: 26ch;
+    color: var(--c-text-muted);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+
+  /* Desktop: één rij van 4 met verticale nude scheidingslijnen */
+  @media (min-width: 1024px) {
+    .usp {
+      padding-bottom: var(--sp-9);
+    }
+
+    .usp__lijst {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .usp__item {
+      padding: var(--sp-4) var(--sp-5);
+    }
+
+    .usp__item + .usp__item {
+      border-left: 1px solid var(--c-nude);
+    }
+  }
+</style>

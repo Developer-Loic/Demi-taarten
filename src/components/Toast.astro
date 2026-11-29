@@ -1,0 +1,144 @@
+---
+/**
+ * Toast "Toegevoegd aan je mandje" (design.md §6.9 en §8.6 stap 4, S30).
+ * Eén toast per pagina (BaseLayout); src/scripts/toast.ts vult en toont hem.
+ * Glas-kaart met thumbnail, tekst, productnaam en twee knoppen. role="status",
+ * neemt de focus niet over. Desktop rechtsboven onder de header (schuift in
+ * van rechts), mobiel onderaan over de volle breedte (schuift in van onder).
+ * Daarnaast staat hier het visueel verborgen aria-live-gebied voor de
+ * aankondigingen bij het toevoegen (S29).
+ */
+import Icoon from './Icoon.astro';
+---
+
+<p class="visually-hidden" aria-live="polite" data-mandje-aankondiging></p>
+
+<div class="toast glass" role="status" hidden data-toast>
+  <img class="toast__foto" src="data:," alt="" width="56" height="70" decoding="async" data-toast-foto />
+  <div class="toast__tekst">
+    <p class="toast__titel">
+      <Icoon naam="vinkje" grootte={16} class="toast__vinkje" />
+      <span>Toegevoegd aan je mandje</span>
+    </p>
+    <p class="toast__naam" data-toast-naam></p>
+  </div>
+  <div class="toast__knoppen">
+    <a class="knop knop--primair knop--klein toast__knop" href="/winkelmandje" data-toast-mandje>Bekijk mandje</a>
+    <button type="button" class="knop knop--secundair knop--klein toast__knop" data-toast-sluiten>Verder kijken</button>
+  </div>
+</div>
+
+<style>
+  .toast {
+    position: fixed;
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: var(--sp-3);
+    z-index: 90;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: var(--sp-3) var(--sp-4);
+    align-items: center;
+    padding: var(--sp-4);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-3);
+    /* Verdwijnen: fade (200ms, --ease-in) */
+    opacity: 0;
+    transform: none;
+    transition: opacity var(--dur-sm) var(--ease-in);
+  }
+
+  .toast[hidden] {
+    display: none;
+  }
+
+  /* Binnenkomen: mobiel van onder (350ms, --ease-out) */
+  .toast.is-start {
+    opacity: 0;
+    transform: translateY(calc(100% + var(--sp-3)));
+  }
+
+  .toast.is-open {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur-md) var(--ease-out),
+      transform var(--dur-md) var(--ease-out);
+  }
+
+  .toast__foto {
+    width: 56px;
+    height: 70px;
+    border-radius: var(--r-sm);
+    object-fit: cover;
+    background: var(--c-powder);
+  }
+
+  .toast__tekst {
+    min-width: 0;
+  }
+
+  .toast__titel {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0;
+    font-weight: 500;
+    color: var(--c-success);
+  }
+
+  .toast__titel :global(.toast__vinkje) {
+    flex: none;
+  }
+
+  .toast__naam {
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--ff-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .toast__knoppen {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: var(--sp-2);
+  }
+
+  .toast__knop {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+
+  /* Desktop/tablet: rechtsboven onder de header, schuift in van rechts */
+  @media (min-width: 768px) {
+    .toast {
+      left: auto;
+      right: var(--container-pad);
+      bottom: auto;
+      top: var(--toast-top, calc(var(--header-h) + 48px));
+      width: 380px;
+    }
+
+    .toast.is-start {
+      transform: translateX(calc(100% + var(--container-pad)));
+    }
+  }
+
+  /* Beperkte beweging (S41/S42: toestel of schakelaar) */
+  :global(html.minder-beweging) .toast,
+  :global(html.minder-beweging) .toast.is-open {
+    transition: opacity var(--dur-reduced) linear;
+    /* bewust gekozen korte fade: wint van het vangnet (beweging.css) */
+    transition-duration: var(--dur-reduced) !important;
+  }
+
+  :global(html.minder-beweging) .toast.is-start {
+    transform: none;
+  }
+</style>

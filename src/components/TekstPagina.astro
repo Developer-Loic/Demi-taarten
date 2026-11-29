@@ -1,0 +1,86 @@
+---
+/**
+ * Tekstpagina (S28): paginakop (zoals Contact/Galerij) + smalle tekstcontainer
+ * (720px, max. ~65 tekens per regel) voor juridische teksten.
+ * Met `voorbeeld` (standaard aan) verschijnt bovenaan een duidelijk kader dat
+ * de tekst nog voorbeeldtekst is.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Paginakop from './Paginakop.astro';
+import Icoon from './Icoon.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  eyebrow: string;
+  titel: string;
+  intro?: string;
+  voorbeeld?: boolean;
+}
+
+const { title, description, eyebrow, titel, intro, voorbeeld = true } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <Paginakop eyebrow={eyebrow} titel={titel} intro={intro} strik={false} />
+  <div class="container--narrow tekstpagina" data-tekstpagina>
+    {
+      voorbeeld && (
+        <aside class="voorbeeldkader" aria-label="Opmerking over deze tekst" data-voorbeeldkader>
+          <Icoon naam="info" grootte={22} />
+          <p>
+            <strong>Voorbeeldtekst – nog na te kijken door Demi.</strong> Deze tekst is een voorlopige versie en
+            nog niet juridisch nagekeken.
+          </p>
+        </aside>
+      )
+    }
+    <slot />
+  </div>
+</BaseLayout>
+
+<style>
+  .tekstpagina {
+    padding-block: var(--sp-7) var(--sp-8);
+  }
+
+  .voorbeeldkader {
+    display: flex;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-7);
+    padding: var(--sp-4) var(--sp-5);
+    border: 1.5px dashed var(--c-accent);
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+  }
+
+  .voorbeeldkader :global(.icoon) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--c-accent);
+  }
+
+  .voorbeeldkader p {
+    margin: 0;
+  }
+
+  .tekstpagina :global(h2) {
+    margin-top: var(--sp-7);
+    font-size: 1.75rem;
+  }
+
+  .tekstpagina :global(ul) {
+    max-width: 65ch;
+    padding-left: 1.25em;
+  }
+
+  .tekstpagina :global(li) {
+    margin-bottom: var(--sp-2);
+  }
+
+  @media (min-width: 768px) {
+    .tekstpagina {
+      padding-block: var(--sp-8) var(--sp-9);
+    }
+  }
+</style>
