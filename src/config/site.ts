@@ -10,7 +10,7 @@ export interface Afhaalmoment {
 }
 
 /** Minimaal aantal dagen op voorhand bestellen (vroegste datum = vandaag + dit aantal). */
-const minBestelTermijnDagen: number = 3;
+const minBestelTermijnDagen: number = 7;
 
 export const site = {
   naam: 'Demi-taarten',
@@ -22,12 +22,13 @@ export const site = {
    */
 
   minBestelTermijnDagen,
+  bestelTermijnTekst: '1 week',
 
   /**
    * Tekst van de aankondigingsbalk bovenaan elke pagina. Het aantal dagen komt
    * automatisch uit `minBestelTermijnDagen`; de balk toont de tekst in kapitalen.
    */
-  aankondiging: `Bestel minstens ${minBestelTermijnDagen} ${minBestelTermijnDagen === 1 ? 'dag' : 'dagen'} op voorhand`,
+  aankondiging: 'Bestel minstens 1 week op voorhand',
 
   instagram: {
     naam: '@demi.taarten', // VOORBEELD – vervangen door het echte account
@@ -38,7 +39,7 @@ export const site = {
     email: 'voorbeeld@demi-taarten.be', // VOORBEELD – vervangen
     telefoon: '+32 470 00 00 00', // VOORBEELD – vervangen (zoals getoond)
     telefoonLink: '+32470000000', // VOORBEELD – vervangen (voor tel:-link, zonder spaties)
-    regio: 'Regio Gent', // VOORBEELD – vervangen
+    regio: 'Regio Heist-op-den-Berg',
     afhaaladres: 'Voorbeeldstraat 1, 9000 Gent', // VOORBEELD – vervangen
   },
 

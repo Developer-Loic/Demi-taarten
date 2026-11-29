@@ -3,8 +3,7 @@
 import TekstPagina from '../components/TekstPagina.astro';
 import { site } from '../config/site';
 
-const dagen = site.minBestelTermijnDagen;
-const dagenTekst = `${dagen} ${dagen === 1 ? 'dag' : 'dagen'}`;
+const dagenTekst = site.bestelTermijnTekst;
 ---
 
 <TekstPagina

@@ -28,8 +28,8 @@
   beschrijving: Luchtige biscuit met pistachecrème, verse frambozen en een vleugje vanille.
   prijsVanaf: 32
   porties: 8–10 pers.
-  foto: ../assets/producten/framboos-pistache-cake.svg
-  fotoAlt: Ronde framboos-pistache cake met verse frambozen en gehakte pistachenoten op een taartplateau
+  foto: ../assets/producten/framboos-pistache-cake.jpg
+  fotoAlt: Door Demi gemaakte roze cake op een desserttafel
   labels: [bestseller]
   favoriet: true
   ingredienten:
@@ -50,8 +50,8 @@
   beschrijving: Frisse, smeuïge cake met Griekse yoghurt, citroenrasp en een krokant suikerglazuur.
   prijsVanaf: 26
   porties: 8–10 pers.
-  foto: ../assets/producten/citroen-yoghurtcake.svg
-  fotoAlt: Langwerpige citroencake met wit glazuur en schijfjes citroen
+  foto: ../assets/producten/citroen-yoghurtcake.jpg
+  fotoAlt: Door Demi gemaakt gebak op een serveerschaal
   labels: []
   favoriet: false
   ingredienten:
@@ -71,8 +71,8 @@
   beschrijving: Het beste van brownie en koekje in één, met stukjes pure chocolade en een zachte kern.
   prijsVanaf: 24
   porties: doos van 6
-  foto: ../assets/producten/klassieke-brookies.svg
-  fotoAlt: Zes brookies met stukjes chocolade gestapeld in een roze taartdoos
+  foto: ../assets/producten/klassieke-brookies.jpg
+  fotoAlt: Door Demi gemaakte feestelijke desserts op een tafel
   labels: [bestseller]
   favoriet: true
   ingredienten:
@@ -92,8 +92,8 @@
   beschrijving: Volledig plantaardige brookies met pure chocolade en een snufje zeezout.
   prijsVanaf: 26
   porties: doos van 6
-  foto: ../assets/producten/vegan-brookies.svg
-  fotoAlt: Vegan brookies met zeezoutvlokken op bakpapier
+  foto: ../assets/producten/vegan-brookies.jpg
+  fotoAlt: Door Demi gemaakt chocoladegebak op een serveerschaal
   labels: [vegan]
   favoriet: false
   ingredienten:
@@ -113,8 +113,8 @@
   beschrijving: Fluweelzachte rode cupcakes met een romige topping van roomkaas.
   prijsVanaf: 21
   porties: doos van 6
-  foto: ../assets/producten/red-velvet-cupcakes.svg
-  fotoAlt: Zes red velvet cupcakes met een witte roomkaastopping
+  foto: ../assets/producten/red-velvet-cupcakes.jpg
+  fotoAlt: Assortiment door Demi gemaakte cupcakes
   labels: []
   favoriet: true
   ingredienten:
@@ -135,8 +135,8 @@
   beschrijving: Feestelijke laagjestaart met vanillebiscuit, mascarponecrème en verse aardbeien.
   prijsVanaf: 45
   porties: 12–15 pers.
-  foto: ../assets/producten/aardbeien-verjaardagstaart.svg
-  fotoAlt: Hoge laagjestaart met verse aardbeien, eetbare bloemen en een kaarsje
+  foto: ../assets/producten/aardbeien-verjaardagstaart.jpg
+  fotoAlt: Door Demi gemaakte feesttaart op een desserttafel
   labels: [bestseller]
   favoriet: true
   ingredienten:
@@ -156,8 +156,8 @@
   beschrijving: Intens smeuïge chocoladetaart op basis van amandelmeel, zonder gluten.
   prijsVanaf: 42
   porties: 10–12 pers.
-  foto: ../assets/producten/glutenvrije-chocoladetaart.svg
-  fotoAlt: Donkere chocoladetaart bestrooid met cacao en versierd met frambozen
+  foto: ../assets/producten/glutenvrije-chocoladetaart.jpg
+  fotoAlt: Door Demi gemaakte chocoladegebakjes op een serveerschaal
   labels: [glutenvrij]
   favoriet: false
   ingredienten:
@@ -176,8 +176,8 @@
   beschrijving: Klassieke tiramisu met espresso en mascarpone, handig verdeeld in glazen potjes.
   prijsVanaf: 18
   porties: 4 potjes
-  foto: ../assets/producten/tiramisu-potjes.svg
-  fotoAlt: Vier glazen potjes tiramisu bestrooid met cacaopoeder
+  foto: ../assets/producten/tiramisu-potjes.jpg
+  fotoAlt: Door Demi gemaakt assortiment desserts in glazen presentaties
   labels: []
   favoriet: false
   ingredienten:
@@ -196,8 +196,8 @@
   beschrijving: Luchtige plantaardige chocolademousse met kokosroom, vegan én glutenvrij.
   prijsVanaf: 16
   porties: 4 potjes
-  foto: ../assets/producten/vegan-chocolademousse.svg
-  fotoAlt: Vier potjes chocolademousse met een toefje kokosroom en chocoladeschilfers
+  foto: ../assets/producten/vegan-chocolademousse.jpg
+  fotoAlt: Door Demi gemaakte kleine desserts op een roze serveertafel
   labels: [vegan, glutenvrij]
   favoriet: false
   ingredienten:

@@ -15,8 +15,7 @@ import Tekstvak from '../components/formulier/Tekstvak.astro';
 import Succesmelding from '../components/formulier/Succesmelding.astro';
 import { site } from '../config/site';
 
-const dagen = site.minBestelTermijnDagen;
-const dagenTekst = `${dagen} ${dagen === 1 ? 'dag' : 'dagen'}`;
+const dagenTekst = site.bestelTermijnTekst;
 
 const onderwerpen = [
   { waarde: 'aanbod', tekst: 'Vraag over het aanbod' },
@@ -65,7 +64,6 @@ const faq = [
           <Icoon naam="locatie" grootte={22} />
           <div>
             <p class="gegevens__titel">{site.contact.regio}</p>
-            <p class="gegevens__sub">Afhaaladres: {site.contact.afhaaladres}</p>
           </div>
         </li>
         <li data-gegeven="afhaalmomenten">

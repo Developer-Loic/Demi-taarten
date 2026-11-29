@@ -21,7 +21,7 @@ import { site } from '../config/site';
 import { BE_TELEFOON_PATROON } from '../lib/telefoon';
 
 const dagen = site.minBestelTermijnDagen;
-const dagenTekst = `${dagen} ${dagen === 1 ? 'dag' : 'dagen'}`;
+const dagenTekst = site.bestelTermijnTekst;
 
 // Vroegste datum bij het bouwen; in de browser opnieuw berekend (zetMinDatum).
 const vroegst = new Date();
@@ -43,7 +43,7 @@ const stappen = [
 ];
 ---
 
-<BaseLayout title="Bestellen – Demi-taarten" description={`Bestel je taart of dessert bij Demi-taarten: kies afhalen of leveren en je gewenste datum, minstens ${site.minBestelTermijnDagen} dagen op voorhand. Je krijgt snel een bevestiging.`}>
+<BaseLayout title="Bestellen – Demi-taarten" description={`Bestel je taart of dessert bij Demi-taarten: kies afhalen of leveren en je gewenste datum, minstens ${site.bestelTermijnTekst} op voorhand. Je krijgt snel een bevestiging.`}>
   <div class="bestellen" data-bestellen data-mandje-staat="laden">
     <div class="container bestellen__kop">
       <h1 class="bestellen__titel">Bestellen</h1>

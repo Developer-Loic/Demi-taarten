@@ -7,8 +7,7 @@
 import { site } from '../../config/site';
 import SectieTitel from '../SectieTitel.astro';
 
-const n = site.minBestelTermijnDagen;
-const termijn = `${n} ${n === 1 ? 'dag' : 'dagen'}`;
+const termijn = site.bestelTermijnTekst;
 
 const stappen = [
   { nr: 1, titel: 'Kies', tekst: 'Kies je favoriete dessert in het aanbod, of vertel me wat je in gedachten hebt.' },

@@ -5,7 +5,7 @@
  * Desktop (≥1024px) 50/50; mobiel eerst de foto, dan de tekst.
  */
 import { Image } from 'astro:assets';
-import werkFoto from '../../assets/home/demi-aan-het-werk.jpg'; // VOORBEELD – vervangen door een echte foto van Demi
+import werkFoto from '../../assets/home/demi-aan-het-werk.jpg';
 import SectieTitel from '../SectieTitel.astro';
 import StrikScheider from '../StrikScheider.astro';
 import Knop from '../Knop.astro';
@@ -15,7 +15,7 @@ import Knop from '../Knop.astro';
   <div class="teaser__media" data-reveal="fade">
     <Image
       src={werkFoto}
-      alt="Werkblad met een mengkom, een garde, een spuitzak en een taart die versierd wordt"
+      alt="Demi's assortiment zoetigheden, versierd en klaar voor een feestje"
       widths={[480, 800, 1200]}
       sizes="(min-width: 1024px) 50vw, 100vw"
       loading="lazy"
